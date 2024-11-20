@@ -1,0 +1,294 @@
+import React, { useMemo } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
+
+import * as ToggleButton from "#/shared/ui/forms/toggle-button";
+import { useModalControls } from "#/shared/services/modals";
+import { atoms as a } from "#/shared/lib/atoms";
+import { useTheme } from "#/shared/hooks";
+import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
+import { PlusSmall_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
+import { Minus_Stroke2_Corner0_Rounded as MinusIcon } from "#/shared/ui/icons/minus";
+import { native } from "#/shared/lib/platform";
+import { plural } from "#/shared/lib/string/plural";
+import { SelectButton } from "#/shared/ui/select-button";
+import { useRoute } from "#/services/search-order";
+
+import { useOrderForm } from "../context";
+import { TABS } from "../consts";
+
+export function Component() {
+  const t = useTheme();
+  const { openModal } = useModalControls();
+  const { orderForm, setOrderForm, sendOrderForm } = useOrderForm();
+
+  const {
+    departure,
+    setDeparture,
+    destinations,
+    setDestinations,
+    startAt,
+    setStartAt,
+  } = useRoute();
+
+  const toAddress = useMemo(
+    () =>
+      destinations.length > 0
+        ? destinations.map((city) => city.title).join(" ➔ ")
+        : "",
+    [destinations]
+  );
+
+  const tripType = React.useMemo(() => orderForm.type, [orderForm.type]);
+  const count = React.useMemo(() => orderForm.count, [orderForm.count]);
+
+  const setTripType = React.useCallback(
+    (value: "driver" | "passenger") => {
+      setOrderForm((state) => ({ ...state, type: value }));
+    },
+    [setOrderForm]
+  );
+
+  const setCount = React.useCallback(
+    (value: number) => {
+      setOrderForm((state) => ({
+        ...state,
+        count: Math.max(1, Math.min(6, value)),
+      }));
+    },
+    [setOrderForm]
+  );
+
+  return (
+    <BottomSheetView style={[a.flex_shrink, a.gap_sm, a.p_sm]}>
+      <View>
+        <Text style={[styles.title, a.py_sm]}>
+          {tripType === "driver"
+            ? "Хотите создать поездку?"
+            : "Хотите оставить заявку?"}
+        </Text>
+      </View>
+
+      <View>
+        <ToggleButton.Group
+          label={"Кто вы?"}
+          values={[tripType]}
+          onChange={(values) => {
+            const next = values[0] as "driver" | "passenger";
+            setTripType(next);
+          }}
+        >
+          {TABS.map((tab) => (
+            <ToggleButton.Button
+              key={tab.name}
+              label={tab.label}
+              name={tab.name}
+            >
+              <ToggleButton.ButtonText>{tab.label}</ToggleButton.ButtonText>
+            </ToggleButton.Button>
+          ))}
+        </ToggleButton.Group>
+      </View>
+
+      <View
+        style={{
+          borderRadius: 16,
+          backgroundColor: "#f1f3f5",
+          padding: 4,
+        }}
+      >
+        <SelectButton
+          value={departure?.title}
+          placeholder="Откуда поедете?"
+          onPress={() =>
+            openModal({
+              name: "suggest-modal",
+              value: departure?.title,
+              onChange: setDeparture,
+            })
+          }
+        />
+        <SelectButton.Divider />
+        <SelectButton
+          value={toAddress}
+          placeholder="Куда поедете?"
+          onPress={() => {
+            if (destinations.length <= 1) {
+              openModal({
+                name: "suggest-modal",
+                value: destinations[0]?.title,
+                onChange: (city) => {
+                  setDestinations(() => [city]);
+                },
+              });
+            } else {
+              openModal({
+                name: "destinations-form-modal",
+              });
+            }
+          }}
+          onPlusPress={() =>
+            openModal({
+              name: "suggest-modal",
+              onChange: (city) => {
+                setDestinations((state) => [city, ...state]);
+              },
+            })
+          }
+        />
+      </View>
+
+      <View
+        style={{
+          borderRadius: 16,
+          backgroundColor: "#f1f3f5",
+          padding: 4,
+        }}
+      >
+        <SelectButton
+          value={
+            startAt ? format(startAt, "dd MMMM, HH:mm", { locale: ru }) : ""
+          }
+          placeholder="Когда поедете?"
+          onPress={() =>
+            openModal({
+              name: "date-picker-modal",
+              onSubmit: (value) => {
+                setStartAt(value);
+              },
+            })
+          }
+        />
+      </View>
+
+      <View>
+        <View
+          style={{
+            alignItems: "center",
+            flexDirection: "row",
+          }}
+        >
+          <Button
+            label={`Reload conversations`}
+            size="small"
+            variant="solid"
+            color="secondary"
+            onPress={() => setCount(count - 1)}
+            style={{
+              borderTopRightRadius: 0,
+              borderBottomRightRadius: 0,
+              borderTopLeftRadius: 16,
+              borderBottomLeftRadius: 16,
+              paddingTop: 18,
+              paddingBottom: 18,
+              flexBasis: 52,
+            }}
+          >
+            <ButtonIcon icon={MinusIcon} size="lg" />
+          </Button>
+          <View
+            style={[
+              {
+                backgroundColor: "rgb(241, 243, 245)",
+                borderLeftWidth: 2,
+                borderRightWidth: 2,
+                borderColor: "#fff",
+                flex: 2,
+                flexBasis: "auto",
+                height: "100%",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 12,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                // a.font_bold,
+                a.text_md,
+                {
+                  // userSelect: "none",
+
+                  color: t.atoms.text_contrast_high.color,
+                  textAlign: "center",
+                },
+                native({
+                  paddingTop: 2,
+                }),
+              ]}
+            >
+              {count}{" "}
+              {plural(
+                tripType === "driver"
+                  ? ["свободное место", "свободных места", "свободных мест"]
+                  : ["пассажир", "пассажира", "пассажиров"],
+                count
+              )}
+            </Text>
+          </View>
+          <Button
+            label={`Reload conversations`}
+            size="small"
+            variant="solid"
+            color="secondary"
+            onPress={() => setCount(count + 1)}
+            style={{
+              borderTopLeftRadius: 0,
+              borderBottomLeftRadius: 0,
+              borderTopRightRadius: 16,
+              borderBottomRightRadius: 16,
+              paddingTop: 18,
+              paddingBottom: 18,
+              flexBasis: 52,
+            }}
+          >
+            <ButtonIcon icon={PlusIcon} size="lg" />
+          </Button>
+        </View>
+      </View>
+
+      <View>
+        <Button
+          label={`Reload conversations`}
+          color="secondary_inverted"
+          size="large"
+          variant="solid"
+          style={{
+            paddingTop: 0,
+            paddingBottom: 0,
+            minHeight: 52,
+          }}
+          onPress={sendOrderForm}
+        >
+          <ButtonText>Создать</ButtonText>
+        </Button>
+      </View>
+    </BottomSheetView>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: {
+    fontSize: 16,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+
+  subtitle: {
+    fontSize: 16,
+    fontWeight: "500",
+    textAlign: "center",
+  },
+
+  scrollContainer: {
+    paddingHorizontal: 8,
+    marginHorizontal: -8,
+    backgroundColor: "transparent",
+  },
+
+  button: {
+    marginTop: 8,
+  },
+});

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@2gis/mapgl':
+        specifier: ^1.53.0
+        version: 1.53.0
       '@date-fns/utc':
         specifier: ^2.1.0
         version: 2.1.0
@@ -23,6 +26,12 @@ importers:
       '@gorhom/bottom-sheet':
         specifier: ^5.0.5
         version: 5.0.6(@types/react-native@0.67.8)(@types/react@18.2.79)(react-native-gesture-handler@2.20.2(react-native@0.74.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@types/react@18.2.79)(react@18.2.0))(react@18.2.0))(react-native-reanimated@3.16.1(@babel/core@7.26.0)(react-native@0.74.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@types/react@18.2.79)(react@18.2.0))(react@18.2.0))(react-native@0.74.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@types/react@18.2.79)(react@18.2.0))(react@18.2.0)
+      '@here/flexpolyline':
+        specifier: ^0.1.0
+        version: 0.1.0
+      '@liberty-rider/flexpolyline':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@maplibre/maplibre-react-native':
         specifier: 10.0.0-alpha.26
         version: 10.0.0-alpha.26(@expo/config-plugins@8.0.11)(react-native@0.74.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@types/react@18.2.79)(react@18.2.0))(react@18.2.0)
@@ -41,6 +50,15 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.59.20
         version: 5.60.6(react@18.2.0)
+      '@turf/bbox':
+        specifier: ^7.1.0
+        version: 7.1.0
+      '@turf/helpers':
+        specifier: ^7.1.0
+        version: 7.1.0
+      '@turf/simplify':
+        specifier: ^7.1.0
+        version: 7.1.0
       axios:
         specifier: ^1.7.7
         version: 1.7.7
@@ -153,6 +171,9 @@ importers:
       '@types/react':
         specifier: ~18.2.79
         version: 18.2.79
+      '@types/react-dom':
+        specifier: ^18.3.1
+        version: 18.3.1
       '@types/react-test-renderer':
         specifier: ^18.3.0
         version: 18.3.0
@@ -173,6 +194,10 @@ importers:
         version: 5.3.3
 
 packages:
+
+  '@2gis/mapgl@1.53.0':
+    resolution: {integrity: sha512-lT+XX1grV/Qg7rVtBfAPkXl+0c5JIzBr9j/+LcEURLKacfPOwAhlEh2lEY+O+YFA2IPi91FXYHs031IF3d/omA==}
+    engines: {node: '>=16.0.0'}
 
   '@ampproject/remapping@2.3.0':
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
@@ -1090,6 +1115,9 @@ packages:
   '@hapi/topo@5.1.0':
     resolution: {integrity: sha512-foQZKJig7Ob0BMAYBfcJk8d77QtOe7Wo4ox7ff1lQYoNNAb6jwcY1ncdoy2e9wQZzvNy7ODZCYJkK8kzmcAnAg==}
 
+  '@here/flexpolyline@0.1.0':
+    resolution: {integrity: sha512-aiFWozFqTbeAG6S8AOH9QPF7UYjChE1ApV+0dK4kiWp+S2MIJXD/WzHZ9kwd8hDC8gHRAl/yVtJ50uVf26/ygQ==}
+
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
     engines: {node: '>=12'}
@@ -1207,6 +1235,9 @@ packages:
 
   '@leichtgewicht/ip-codec@2.0.5':
     resolution: {integrity: sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==}
+
+  '@liberty-rider/flexpolyline@0.1.0':
+    resolution: {integrity: sha512-dfq2y6ciSzJ503DIrwpV+xjH9dbVYZ6rC5R98sH9/MdbgSp+PGxrl2srcgcSbrvSN27xjzyZdPXq4exu9jjdAA==}
 
   '@mapbox/geojson-rewind@0.5.2':
     resolution: {integrity: sha512-tJaT+RbYGJYStt7wI3cq4Nl4SXxG8W7JDG5DMJu97V25RnbNg3QtQtf+KD+VLjNpWKYsRvXDNmNrBgEETr1ifA==}
@@ -1501,6 +1532,12 @@ packages:
   '@turf/bearing@7.1.0':
     resolution: {integrity: sha512-X5lackrZ6FW+YhgjWxwVFRgWD1j4xm4t5VvE6EE6v/1PVaHQ5OCjf6u1oaLx5LSG+gaHUhjTlAHrn9MYPFaeTA==}
 
+  '@turf/clean-coords@7.1.0':
+    resolution: {integrity: sha512-q1U8UbRVL5cRdwOlNjD8mad8pWjFGe0s4ihg1pSiVNq7i47WASJ3k20yZiUFvuAkyNjV0rZ/A7Jd7WzjcierFg==}
+
+  '@turf/clone@7.1.0':
+    resolution: {integrity: sha512-5R9qeWvL7FDdBIbEemd0eCzOStr09oburDvJ1hRiPCFX6rPgzcZBQ0gDmZzoF4AFcNLb5IwknbLZjVLaUGWtFA==}
+
   '@turf/destination@6.5.0':
     resolution: {integrity: sha512-4cnWQlNC8d1tItOz9B4pmJdWpXqS0vEvv65bI/Pj/genJnsL7evI0/Xw42RvEGROS481MPiU80xzvwxEvhQiMQ==}
 
@@ -1551,6 +1588,9 @@ packages:
 
   '@turf/nearest-point-on-line@7.1.0':
     resolution: {integrity: sha512-aTjAOm7ab0tl5JoxGYRx/J/IbRL1DY1ZCIYQDMEQjK5gOllhclgeBC0wDXDkEZFGaVftjw0W2RtE2I0jX7RG4A==}
+
+  '@turf/simplify@7.1.0':
+    resolution: {integrity: sha512-JypymaoiSiFzGHwEoUkK0OPW1KQSnH3hEsEW3UIRS+apzltJ4HdFovYjsfqQgGZJZ+NJ9+dv7h8pgGLYuqcBUQ==}
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -1680,6 +1720,9 @@ packages:
 
   '@types/range-parser@1.2.7':
     resolution: {integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==}
+
+  '@types/react-dom@18.3.1':
+    resolution: {integrity: sha512-qW1Mfv8taImTthu4KoXgDfLuk4bydU6Q/TkADnDWWHwi4NX4BR+LWfTp2sVmTqRrsHvyDDTelgelxJ+SsejKKQ==}
 
   '@types/react-native@0.67.8':
     resolution: {integrity: sha512-xA8rYiTHvO6RoZv/LFnmEeqRuhA2y34mGB8zX3bGHe/pCt9jEStUPyUO4q1KcDc9GiGIOBD8ArfRtThprAjSfQ==}
@@ -6556,6 +6599,10 @@ packages:
 
 snapshots:
 
+  '@2gis/mapgl@1.53.0':
+    dependencies:
+      '@types/geojson': 7946.0.14
+
   '@ampproject/remapping@2.3.0':
     dependencies:
       '@jridgewell/gen-mapping': 0.3.5
@@ -7926,6 +7973,8 @@ snapshots:
     dependencies:
       '@hapi/hoek': 9.3.0
 
+  '@here/flexpolyline@0.1.0': {}
+
   '@isaacs/cliui@8.0.2':
     dependencies:
       string-width: 5.1.2
@@ -8150,6 +8199,8 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.5.0
 
   '@leichtgewicht/ip-codec@2.0.5': {}
+
+  '@liberty-rider/flexpolyline@0.1.0': {}
 
   '@mapbox/geojson-rewind@0.5.2':
     dependencies:
@@ -8693,6 +8744,19 @@ snapshots:
       '@types/geojson': 7946.0.14
       tslib: 2.8.1
 
+  '@turf/clean-coords@7.1.0':
+    dependencies:
+      '@turf/helpers': 7.1.0
+      '@turf/invariant': 7.1.0
+      '@types/geojson': 7946.0.14
+      tslib: 2.8.1
+
+  '@turf/clone@7.1.0':
+    dependencies:
+      '@turf/helpers': 7.1.0
+      '@types/geojson': 7946.0.14
+      tslib: 2.8.1
+
   '@turf/destination@6.5.0':
     dependencies:
       '@turf/helpers': 6.5.0
@@ -8796,6 +8860,15 @@ snapshots:
       '@turf/helpers': 7.1.0
       '@turf/invariant': 7.1.0
       '@turf/line-intersect': 7.1.0
+      '@turf/meta': 7.1.0
+      '@types/geojson': 7946.0.14
+      tslib: 2.8.1
+
+  '@turf/simplify@7.1.0':
+    dependencies:
+      '@turf/clean-coords': 7.1.0
+      '@turf/clone': 7.1.0
+      '@turf/helpers': 7.1.0
       '@turf/meta': 7.1.0
       '@types/geojson': 7946.0.14
       tslib: 2.8.1
@@ -8964,6 +9037,10 @@ snapshots:
   '@types/qs@6.9.17': {}
 
   '@types/range-parser@1.2.7': {}
+
+  '@types/react-dom@18.3.1':
+    dependencies:
+      '@types/react': 18.2.79
 
   '@types/react-native@0.67.8':
     dependencies:

@@ -1,0 +1,9 @@
+{
+  "tilejson": "2.2.0",
+  "version": "1.0.0",
+  "name": "@maps origin",
+  "description": "Origin data",
+  "tiles": ["https://tiles.maps.vk.com/tiles/{z}/{x}/{y}.pbf"],
+  "minzoom": 0,
+  "maxzoom": 14
+}

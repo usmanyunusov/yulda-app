@@ -33,7 +33,7 @@ export function Component(props: {
 
   return (
     <BottomSheetView style={{ flex: 1 }}>
-      <View style={[a.w_full, a.relative, a.p_sm, a.pt_2xl, { flexShrink: 1 }]}>
+      <View style={[a.w_full, a.relative, a.p_sm, { flexShrink: 1 }]}>
         <View style={[a.w_full, a.relative]}>
           <SearchInput
             ref={inputRef}

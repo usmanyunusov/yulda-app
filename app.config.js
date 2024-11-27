@@ -30,7 +30,7 @@ module.exports = function (config) {
       //   [
       //     "@rnmapbox/maps",
       //     {
-      //       RNMapboxMapsVersion: "11.4.0",
+      //       RNMapboxMapsUseV11: true,
       //       RNMapboxMapsDownloadToken:
       //         "pk.eyJ1IjoidXNtYW55dW51c292IiwiYSI6ImNtMzc5OHdsODBkMGgybnJ4ZTl1NGRycWQifQ.lE36CiZ9JzFzc5oVTvG0Lg",
       //     },

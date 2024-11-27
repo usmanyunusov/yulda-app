@@ -216,14 +216,14 @@ export function createInput(Component: typeof TextInput) {
             },
             // fix for autofill styles covering border
             web({
-              paddingTop: 10,
-              paddingBottom: 11,
+              paddingTop: 14,
+              paddingBottom: 15,
               marginTop: 2,
               marginBottom: 2,
             }),
             android({
-              paddingTop: 8,
-              paddingBottom: 8,
+              paddingTop: 16,
+              paddingBottom: 16,
             }),
             style,
           ]}
@@ -234,7 +234,7 @@ export function createInput(Component: typeof TextInput) {
             a.z_10,
             a.absolute,
             a.inset_0,
-            a.rounded_sm,
+            a.rounded_lg,
             t.atoms.bg_contrast_25,
             { borderColor: "transparent", borderWidth: 2 },
             ctx.hovered ? chromeHover : {},

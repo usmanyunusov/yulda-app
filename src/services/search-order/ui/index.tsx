@@ -1,15 +1,15 @@
 import { StyleSheet, View } from "react-native";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 
 import { atoms as a } from "#/shared/lib/atoms";
-import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useModalControls } from "#/shared/services/modals";
+import { colors } from "#/shared/lib/styles";
+import { SelectButton } from "#/shared/ui/select-button";
 
 import { useRoute } from "../context";
-import { colors } from "#/shared/lib/styles";
 import { useMemo } from "react";
-import { ru } from "date-fns/locale";
-import { format } from "date-fns";
-import { SelectButton } from "#/shared/ui/select-button";
 
 Component.snapPoints = [288, window.innerHeight - 78];
 

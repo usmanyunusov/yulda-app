@@ -30,12 +30,18 @@ export interface DatePickerModal {
   value?: Date;
 }
 
+export interface OrderListModal {
+  name: "order-list-modal";
+  value: number[][];
+}
+
 export type Modal =
   | OrderModal
   | SuggestModal
   | CreateOrderModal
   | DestinationsFormModal
   | DatePickerModal
+  | OrderListModal
   | EmptyModal;
 
 const ModalContext = React.createContext<{

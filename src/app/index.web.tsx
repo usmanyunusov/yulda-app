@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet from "@gorhom/bottom-sheet";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 
 import { Provider as CreateOrderProvider } from "#/services/create-order";
 import { Provider as DragndropDragProvider } from "#/shared/lib/dnd";
@@ -40,6 +42,7 @@ function InnerApp() {
     setDestinations,
     setStartAt,
     startAt,
+    places,
   } = useRoute();
 
   const notDeparture = useMemo(() => !departure, [departure]);
@@ -95,7 +98,10 @@ function InnerApp() {
                     },
                   });
                 } else {
-                  console.log("Find orders");
+                  openModal({
+                    name: "order-list-modal",
+                    value: places.map((i) => i.pin),
+                  });
                 }
               }
             }
@@ -113,23 +119,25 @@ function InnerApp() {
           <View style={[a.gap_xs]}>
             <ButtonText>
               {notDeparture
-                ? "Выбрать точку отправления"
+                ? "Выберите точку отправления"
                 : notDestinations
-                ? "Выбрать точку назначения"
+                ? "Выберите точку назначения"
                 : notStartAt
-                ? "Выбрать дату и время"
+                ? "Выберите дату и время"
                 : "Найти поездку"}
             </ButtonText>
-            {/* {!notStartAt && (
+            {!notStartAt && (
               <ButtonText
                 style={{
                   fontSize: 14,
                   fontWeight: 400,
                 }}
               >
-                17 нобяря, 14:40
+                {startAt
+                  ? format(startAt, "dd MMMM, HH:mm", { locale: ru })
+                  : ""}
               </ButtonText>
-            )} */}
+            )}
           </View>
         </Button>
 

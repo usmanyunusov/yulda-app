@@ -4,6 +4,8 @@ import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 
+import { useRoute } from "#/services/search-order";
+
 import * as ToggleButton from "#/shared/ui/forms/toggle-button";
 import { useModalControls } from "#/shared/services/modals";
 import { atoms as a } from "#/shared/lib/atoms";
@@ -14,15 +16,22 @@ import { Minus_Stroke2_Corner0_Rounded as MinusIcon } from "#/shared/ui/icons/mi
 import { native } from "#/shared/lib/platform";
 import { plural } from "#/shared/lib/string/plural";
 import { SelectButton } from "#/shared/ui/select-button";
-import { useRoute } from "#/services/search-order";
 
 import { useOrderForm } from "../context";
 import { TABS } from "../consts";
+import { useOrderCreateMutation } from "#/state/queries/orders";
+import { coordinatesEncode } from "#/shared/lib/decoder";
 
 export function Component() {
   const t = useTheme();
   const { openModal } = useModalControls();
-  const { orderForm, setOrderForm, sendOrderForm } = useOrderForm();
+  const { orderForm, setOrderForm } = useOrderForm();
+
+  const {
+    mutateAsync: createOrder,
+    error: apiError,
+    data,
+  } = useOrderCreateMutation();
 
   const {
     departure,
@@ -31,9 +40,11 @@ export function Component() {
     setDestinations,
     startAt,
     setStartAt,
+    collections,
+    places,
   } = useRoute();
 
-  const toAddress = useMemo(
+  const destinationAddress = useMemo(
     () =>
       destinations.length > 0
         ? destinations.map((city) => city.title).join(" ➔ ")
@@ -60,6 +71,23 @@ export function Component() {
     },
     [setOrderForm]
   );
+
+  const sendSubmit = React.useCallback(async () => {
+    if (places.length >= 2) {
+      await createOrder({
+        type: tripType,
+        count: count,
+        price: 1000,
+        car_id: 1,
+        start_at: startAt,
+        shape: coordinatesEncode(collections.features[0].geometry.coordinates),
+        points: places.map((place) => ({
+          title: place.title,
+          point: place.pin,
+        })),
+      });
+    }
+  }, [tripType, places, count, startAt, collections]);
 
   return (
     <BottomSheetView style={[a.flex_shrink, a.gap_sm, a.p_sm]}>
@@ -112,7 +140,7 @@ export function Component() {
         />
         <SelectButton.Divider />
         <SelectButton
-          value={toAddress}
+          value={destinationAddress}
           placeholder="Куда поедете?"
           onPress={() => {
             if (destinations.length <= 1) {
@@ -260,7 +288,7 @@ export function Component() {
             paddingBottom: 0,
             minHeight: 52,
           }}
-          onPress={sendOrderForm}
+          onPress={sendSubmit}
         >
           <ButtonText>Создать</ButtonText>
         </Button>

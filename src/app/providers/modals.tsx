@@ -8,6 +8,7 @@ import * as SuggestModal from "#/services/address-suggest";
 import * as CreateOrderModal from "#/services/create-order";
 import * as DestinationsFormModal from "#/services/destinations-form";
 import * as DatePickerModal from "#/services/date-picker";
+import * as OrderListModal from "#/services/order-list";
 
 import {
   type Modal,
@@ -54,6 +55,9 @@ function Item(props: Modal) {
   } else if (props.name === "date-picker-modal") {
     snapPoints = [];
     element = <DatePickerModal.Component {...props} />;
+  } else if (props.name === "order-list-modal") {
+    dynamicSizing = false;
+    element = <OrderListModal.Component {...props} />;
   } else {
     return null;
   }

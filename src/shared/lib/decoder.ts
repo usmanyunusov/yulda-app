@@ -36,3 +36,41 @@ export function coordinatesDecode(str: string, precision = 6) {
   }
   return coordinates as any;
 }
+
+export function coordinatesEncode(
+  coordinates: [number, number][],
+  precision = 6
+): string {
+  const factor = Math.pow(10, precision || 6);
+  let lastLat = 0;
+  let lastLng = 0;
+  let result = "";
+
+  for (const [lng, lat] of coordinates) {
+    const scaledLat = Math.round(lat * factor);
+    const scaledLng = Math.round(lng * factor);
+
+    const deltaLat = scaledLat - lastLat;
+    const deltaLng = scaledLng - lastLng;
+
+    lastLat = scaledLat;
+    lastLng = scaledLng;
+
+    result += encodeValue(deltaLat) + encodeValue(deltaLng);
+  }
+
+  return result;
+}
+
+function encodeValue(value: number): string {
+  let encoded = "";
+  let v = value < 0 ? ~(value << 1) : value << 1;
+
+  while (v >= 0x20) {
+    encoded += String.fromCharCode((0x20 | (v & 0x1f)) + 63);
+    v >>= 5;
+  }
+  encoded += String.fromCharCode(v + 63);
+
+  return encoded;
+}

@@ -21,6 +21,8 @@ const Context = createContext<{
   shape: string | null;
   setShape: Dispatch<SetStateAction<string | null>>;
   places: City[];
+  collections: any | null;
+  setCollections: Dispatch<SetStateAction<any | null>>;
 } | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
@@ -28,10 +30,16 @@ export function Provider({ children }: { children: ReactNode }) {
   const [destinations, setDestinations] = useState<City[]>([]);
   const [startAt, setStartAt] = useState("");
   const [shape, setShape] = useState<string | null>(null);
+  const [collections, setCollections] = useState<any | null>(null);
 
   useEffect(() => {
     console.log(departure, destinations);
   }, [departure, destinations]);
+
+  const places = useMemo(
+    () => (departure ? [departure, ...destinations] : []),
+    [departure, destinations]
+  );
 
   const value = useMemo(
     () => ({
@@ -43,7 +51,9 @@ export function Provider({ children }: { children: ReactNode }) {
       setStartAt,
       shape,
       setShape,
-      places: departure ? [departure, ...destinations] : [],
+      collections,
+      setCollections,
+      places,
     }),
     [
       destinations,
@@ -54,6 +64,8 @@ export function Provider({ children }: { children: ReactNode }) {
       setStartAt,
       shape,
       setShape,
+      collections,
+      setCollections,
     ]
   );
 

@@ -1,4 +1,4 @@
-import React, { Fragment, useRef } from "react";
+import { Fragment, useRef } from "react";
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomSheet from "@gorhom/bottom-sheet";
@@ -18,8 +18,6 @@ import {
 } from "#/shared/services/modals";
 
 import { createCustomBackdrop } from "#/shared/lib/bottom-sheet-custom-backdrop";
-
-const HANDLE_HEIGHT = 24;
 
 export function ModalsContainer() {
   const { activeModals } = useModals();

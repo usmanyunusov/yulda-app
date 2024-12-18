@@ -17,21 +17,17 @@ import type {
 } from "@react-navigation/native-stack";
 import { NativeStackView } from "@react-navigation/native-stack";
 import type { NativeStackNavigatorProps } from "@react-navigation/native-stack/src/types";
+
 import { useSession } from "#/shared/services/session";
-import {
-  useLoggedOutView,
-  useLoggedOutViewControls,
-} from "#/shared/services/shell/logged-out";
-import { isNative, isWeb } from "#/shared/lib/detection";
+import { useLoggedOutView } from "#/shared/services/shell/logged-out";
+import { isNative } from "#/shared/lib/detection";
 import { atoms as a } from "#/shared/lib/atoms";
+
+import { LoggedOut } from "./layouts/logged-out";
 
 type NativeStackNavigationOptionsWithAuth = NativeStackNavigationOptions & {
   requireAuth?: boolean;
 };
-
-function LoggedOut() {
-  return <div>Logged</div>;
-}
 
 function NativeStackNavigator({
   id,
@@ -88,8 +84,6 @@ function NativeStackNavigator({
   const activeDescriptor = descriptors[activeRoute.key];
   const activeRouteRequiresAuth = activeDescriptor.options.requireAuth ?? false;
   const { showLoggedOut } = useLoggedOutView();
-
-  console.log(hasSession);
 
   if (!hasSession && (activeRouteRequiresAuth || isNative)) {
     return <LoggedOut />;

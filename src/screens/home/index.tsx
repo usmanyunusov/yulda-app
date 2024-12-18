@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { format } from "date-fns";
@@ -9,9 +9,7 @@ import {
 } from "#/services/search-order";
 import { DEFAULT_SNAPPOINTS, useModalControls } from "#/shared/services/modals";
 
-import { ModalsContainer } from "#/app/providers/modals";
 import { MapContainer } from "#/services/map";
-import { Outlet as PortalOutlet } from "#/shared/ui/portal";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
 import { atoms as a } from "#/shared/lib/atoms";
@@ -144,9 +142,6 @@ export function HomeScreen() {
           <ButtonIcon icon={PlusIcon} size="lg" />
         </Button>
       </View>
-
-      <ModalsContainer />
-      <PortalOutlet />
     </View>
   );
 }

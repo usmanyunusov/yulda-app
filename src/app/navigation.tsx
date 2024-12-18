@@ -37,7 +37,7 @@ const FlatNavigator = () => {
       <Flat.Screen
         name="Home"
         getComponent={() => HomeScreen}
-        options={{ title: title('Главная') }}
+        options={{ title: title("Главная") }}
       />
     </Flat.Navigator>
   );
@@ -45,7 +45,7 @@ const FlatNavigator = () => {
 
 const LINKING = {
   // TODO figure out what we are going to use
-  prefixes: ["bsky://", "bluesky://", "https://bsky.app"],
+  prefixes: ["yulda://", "https://yulda.ru"],
 
   getPathFromState(state: State) {
     // find the current node in the navigation tree

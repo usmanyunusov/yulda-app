@@ -25,7 +25,7 @@ export function useCitiesQuery(query: string) {
       }
 
       const { data } = await axios.get(
-        `http://localhost:8082/api/cities?q=${query}`
+        `https://dispetcher.yulda.localhost/api/cities?q=${query}`
       );
 
       return data;

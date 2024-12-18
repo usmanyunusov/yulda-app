@@ -11,13 +11,15 @@ import * as DatePickerModal from "#/services/date-picker";
 import * as OrderListModal from "#/services/order-list";
 
 import {
+  DEFAULT_SNAPPOINTS,
   type Modal,
   useModalControls,
   useModals,
 } from "#/shared/services/modals";
+
 import { createCustomBackdrop } from "#/shared/lib/bottom-sheet-custom-backdrop";
 
-const DEFAULT_SNAPPOINTS = [window.innerHeight - 78];
+const HANDLE_HEIGHT = 24;
 
 export function ModalsContainer() {
   const { activeModals } = useModals();
@@ -41,23 +43,24 @@ function Item(props: Modal) {
   let dynamicSizing = true;
   let element;
   if (props.name === "order-modal") {
-    snapPoints = SearchOrderModal.Component.snapPoints;
-    element = <SearchOrderModal.Component />;
+    snapPoints = [288, ...DEFAULT_SNAPPOINTS];
+    element = () => <SearchOrderModal.Component />;
   } else if (props.name === "suggest-modal") {
     dynamicSizing = false;
-    element = <SuggestModal.Component {...props} />;
+    element = () => <SuggestModal.Component {...props} />;
   } else if (props.name === "create-order-modal") {
     snapPoints = [];
-    element = <CreateOrderModal.Component />;
+    element = () => <CreateOrderModal.Component />;
   } else if (props.name === "destinations-form-modal") {
     snapPoints = [];
-    element = <DestinationsFormModal.Component />;
+    element = () => <DestinationsFormModal.Component />;
   } else if (props.name === "date-picker-modal") {
     snapPoints = [];
-    element = <DatePickerModal.Component {...props} />;
+    element = () => <DatePickerModal.Component {...props} />;
   } else if (props.name === "order-list-modal") {
     dynamicSizing = false;
-    element = <OrderListModal.Component {...props} />;
+    snapPoints = ["fullscreen"];
+    element = () => <OrderListModal.Component {...props} />;
   } else {
     return null;
   }
@@ -65,7 +68,7 @@ function Item(props: Modal) {
   if (snapPoints[0] === "fullscreen") {
     return (
       <SafeAreaView style={[styles.fullscreenContainer]}>
-        {element}
+        {element()}
       </SafeAreaView>
     );
   }
@@ -73,7 +76,7 @@ function Item(props: Modal) {
   return (
     <BottomSheet
       ref={sheetRef}
-      snapPoints={snapPoints || DEFAULT_SNAPPOINTS}
+      snapPoints={snapPoints}
       enablePanDownToClose
       android_keyboardInputMode="adjustResize"
       keyboardBlurBehavior="restore"
@@ -85,7 +88,7 @@ function Item(props: Modal) {
       containerHeight={0}
       onClose={closeModal}
     >
-      {element}
+      {element()}
     </BottomSheet>
   );
 }

@@ -1,11 +1,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import { Fragment, useEffect, useRef } from "react";
+import { StyleSheet, View } from "react-native";
+import { Map } from "maplibre-gl";
 import { featureCollection, lineString } from "@turf/helpers";
 import { bbox } from "@turf/bbox";
-
-import { Fragment, useEffect, useRef } from "react";
-
-import { StyleSheet, View } from "react-native";
 import axios from "axios";
 
 import { useRoute } from "#/services/search-order";
@@ -18,8 +17,16 @@ import { LineLayer } from "./components/LineLayer";
 
 export function MapContainer() {
   const camera = useRef<CameraRef | null>(null);
+  const map = useRef<Map | null>(null);
 
-  const { setDeparture, places, collections, setCollections } = useRoute();
+  const {
+    setDeparture,
+    departure,
+    destinations,
+    places,
+    collections,
+    setCollections,
+  } = useRoute();
 
   useEffect(() => {
     if ("geolocation" in navigator) {
@@ -38,8 +45,6 @@ export function MapContainer() {
   }, [setDeparture]);
 
   useEffect(() => {
-    const [departure, ...destinations] = places;
-
     if (camera.current && departure && destinations.length === 0) {
       camera.current.setCamera({
         centerCoordinate: departure.pin,
@@ -47,7 +52,9 @@ export function MapContainer() {
         animationMode: "flyTo",
       });
     }
+  }, [departure, destinations]);
 
+  useEffect(() => {
     if (places.length > 0) {
       setCollections(null);
 
@@ -95,14 +102,19 @@ export function MapContainer() {
   }, [places]);
 
   return (
-    <MapView style={styles.root}>
+    <MapView
+      style={styles.root}
+      api={(currentMap) => {
+        map.current = currentMap;
+      }}
+    >
       <Camera
         api={(api) => {
           camera.current = api;
         }}
         defaultSettings={{
           center: [55.947499, 54.726141],
-          zoom: 9,
+          zoom: 14.9,
         }}
       />
 

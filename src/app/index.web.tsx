@@ -1,190 +1,67 @@
-import React, { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import BottomSheet from "@gorhom/bottom-sheet";
-import { format } from "date-fns";
-import { ru } from "date-fns/locale";
 
+import {
+  Provider as SessionProvider,
+  useSession,
+} from "#/shared/services/session";
+import { init as initPersistedState } from "#/shared/services/persisted";
 import { Provider as CreateOrderProvider } from "#/services/create-order";
 import { Provider as DragndropDragProvider } from "#/shared/lib/dnd";
-import {
-  Provider as SearchOrderProvider,
-  Component as SearchOrderModal,
-  useRoute,
-} from "#/services/search-order";
-import {
-  Provider as ModalStateProvider,
-  useModalControls,
-} from "#/shared/services/modals";
+import { Provider as SearchOrderProvider } from "#/services/search-order";
+import { Provider as ModalStateProvider } from "#/shared/services/modals";
+import { Provider as LoggedOutViewProvider } from "#/shared/services/shell/logged-out";
+import { Provider as PortalProvider } from "#/shared/ui/portal";
 
-import { ModalsContainer } from "#/app/providers/modals";
-import { MapContainer } from "#/services/map";
-import {
-  Provider as PortalProvider,
-  Outlet as PortalOutlet,
-} from "#/shared/ui/portal";
-import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
-import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
-import { atoms as a } from "#/shared/lib/atoms";
-import { useTheme } from "#/shared/hooks";
+import { Shell } from "./shell";
 
 const queryClient = new QueryClient();
 
 function InnerApp() {
-  const t = useTheme();
-  const { openModal } = useModalControls();
-  const {
-    destinations,
-    departure,
-    setDeparture,
-    setDestinations,
-    setStartAt,
-    startAt,
-    places,
-  } = useRoute();
-
-  const notDeparture = useMemo(() => !departure, [departure]);
-  const notStartAt = useMemo(() => !startAt, [startAt]);
-  const notDestinations = useMemo(
-    () => destinations.length === 0,
-    [destinations]
-  );
+  const [isReady, setIsReady] = React.useState(false);
+  const { account } = useSession();
 
   return (
-    <View style={[styles.root]}>
-      <View style={styles.map}>
-        <MapContainer />
-      </View>
-      <View style={styles.order}>
-        <BottomSheet
-          snapPoints={SearchOrderModal.snapPoints}
-          android_keyboardInputMode="adjustResize"
-          keyboardBlurBehavior="restore"
-          handleIndicatorStyle={{ backgroundColor: "#fff" }}
-          handleStyle={[styles.handle]}
-          backgroundStyle={[styles.background]}
-          enableDynamicSizing={false}
-        >
-          <SearchOrderModal />
-        </BottomSheet>
-      </View>
-
-      <View style={styles.button}>
-        <Button
-          label={`Reload conversations`}
-          color={notStartAt ? "secondary_inverted" : "negative"}
-          size="large"
-          variant="solid"
-          onPress={() => {
-            if (notDeparture) {
-              openModal({
-                name: "suggest-modal",
-                onChange: setDeparture,
-              });
-            } else {
-              if (notDestinations) {
-                openModal({
-                  name: "suggest-modal",
-                  onChange: (city) => setDestinations(() => [city]),
-                });
-              } else {
-                if (notStartAt) {
-                  openModal({
-                    name: "date-picker-modal",
-                    onSubmit: (value) => {
-                      setStartAt(value);
-                    },
-                  });
-                } else {
-                  openModal({
-                    name: "order-list-modal",
-                    value: places.map((i) => i.pin),
-                  });
-                }
-              }
-            }
-          }}
-          style={[
-            a.flex_1,
-            a.flex_col,
-            {
-              minHeight: 52,
-              paddingBottom: 0,
-              paddingTop: 0,
-            },
-          ]}
-        >
-          <View style={[a.gap_xs]}>
-            <ButtonText>
-              {notDeparture
-                ? "Выберите точку отправления"
-                : notDestinations
-                ? "Выберите точку назначения"
-                : notStartAt
-                ? "Выберите дату и время"
-                : "Найти поездку"}
-            </ButtonText>
-            {!notStartAt && (
-              <ButtonText
-                style={{
-                  fontSize: 14,
-                  fontWeight: 400,
-                }}
-              >
-                {startAt
-                  ? format(startAt, "dd MMMM, HH:mm", { locale: ru })
-                  : ""}
-              </ButtonText>
-            )}
-          </View>
-        </Button>
-
-        <Button
-          label={`Reload conversations`}
-          color="secondary"
-          size="large"
-          variant="solid"
-          onPress={() => {
-            openModal({
-              name: "create-order-modal",
-            });
-          }}
-          style={{
-            paddingTop: 0,
-            paddingBottom: 0,
-          }}
-        >
-          <ButtonIcon icon={PlusIcon} size="lg" />
-        </Button>
-      </View>
-
-      <ModalsContainer />
-      <PortalOutlet />
-    </View>
+    <LoggedOutViewProvider>
+      <Shell />
+    </LoggedOutViewProvider>
   );
 }
 
 export default function App() {
+  const [isReady, setReady] = useState(false);
+
+  React.useEffect(() => {
+    Promise.all([initPersistedState()]).then(() => setReady(true));
+  }, []);
+
+  if (!isReady) {
+    return null;
+  }
+
   return (
-    <SafeAreaProvider>
-      <GestureHandlerRootView>
-        <QueryClientProvider client={queryClient}>
-          <ModalStateProvider>
-            <CreateOrderProvider>
-              <SearchOrderProvider>
-                <PortalProvider>
-                  <DragndropDragProvider>
-                    <InnerApp />
-                  </DragndropDragProvider>
-                </PortalProvider>
-              </SearchOrderProvider>
-            </CreateOrderProvider>
-          </ModalStateProvider>
-        </QueryClientProvider>
-      </GestureHandlerRootView>
-    </SafeAreaProvider>
+    <SessionProvider>
+      <SafeAreaProvider>
+        <GestureHandlerRootView>
+          <QueryClientProvider client={queryClient}>
+            <ModalStateProvider>
+              <CreateOrderProvider>
+                <SearchOrderProvider>
+                  <PortalProvider>
+                    <DragndropDragProvider>
+                      <InnerApp />
+                    </DragndropDragProvider>
+                  </PortalProvider>
+                </SearchOrderProvider>
+              </CreateOrderProvider>
+            </ModalStateProvider>
+          </QueryClientProvider>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
+    </SessionProvider>
   );
 }
 
@@ -200,7 +77,7 @@ const styles = StyleSheet.create({
   map: {
     flexGrow: 1,
     position: "relative",
-    marginBottom: -34,
+    marginBottom: -48,
   },
 
   order: {

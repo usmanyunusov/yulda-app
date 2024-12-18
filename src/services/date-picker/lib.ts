@@ -4,6 +4,7 @@ import {
   endOfDay,
   format,
   formatISO,
+  getDay,
   isBefore,
   isSameDay,
 } from "date-fns";
@@ -28,6 +29,11 @@ export const formatDateShortMonth = (dataStr: string) => {
   return `${date.getDate()} ${shortMonths[date.getMonth()]}`;
 };
 
+export const formatDateWeekName = (date: Date) => {
+  const weekNames = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
+  return `${weekNames[getDay(date)]}`;
+};
+
 export const formatISODateUTC = (dateString: string) => {
   return formatISO(new Date(dateString));
 };
@@ -49,15 +55,23 @@ export const formatTime = (date: Date) => {
 
 export function getNextTwoWeeksDates() {
   const date = new Date();
-  const dates: { short: string; date: string; iso_date: string }[] = [];
+  const dates: {
+    short: string;
+    date: string;
+    iso_date: string;
+    day: string;
+    weekName: string;
+  }[] = [];
 
   for (let i = 0; i <= 14; i++) {
     const currentDate = addDays(date, i);
 
     dates.push({
       short: formatDateShortMonth(formatISODate(currentDate)),
+      day: format(currentDate, "d", { locale: ru }),
       date: currentDate.toISOString(),
       iso_date: formatISODate(currentDate),
+      weekName: formatDateWeekName(currentDate),
     });
   }
 

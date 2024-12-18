@@ -74,7 +74,7 @@ export const atoms = {
     native({
       height: "100%",
     }),
-  ] as ViewStyle,
+  ] as unknown as ViewStyle,
 
   /*
    * Theme-independent bg colors
@@ -110,6 +110,9 @@ export const atoms = {
    */
   gap_0: {
     gap: 0,
+  },
+  gap_3xs: {
+    gap: tokens.space._3xs,
   },
   gap_2xs: {
     gap: tokens.space._2xs,

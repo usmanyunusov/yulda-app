@@ -11,8 +11,6 @@ import { SelectButton } from "#/shared/ui/select-button";
 import { useRoute } from "../context";
 import { useMemo } from "react";
 
-Component.snapPoints = [288, window.innerHeight - 78];
-
 export function Component() {
   const {
     departure,
@@ -33,7 +31,7 @@ export function Component() {
   );
 
   return (
-    <BottomSheetView
+    <View
       style={[
         styles.option_city,
         a.gap_sm,
@@ -55,6 +53,7 @@ export function Component() {
           onPress={() =>
             openModal({
               name: "suggest-modal",
+              placeholder: "Откуда поедете?",
               value: departure?.title,
               onChange: setDeparture,
             })
@@ -68,6 +67,7 @@ export function Component() {
             if (destinations.length <= 1) {
               openModal({
                 name: "suggest-modal",
+                placeholder: "Куда поедете?",
                 value: destinations[0]?.title,
                 onChange: (city) => {
                   setDestinations(() => [city]);
@@ -82,6 +82,7 @@ export function Component() {
           onPlusPress={() =>
             openModal({
               name: "suggest-modal",
+              placeholder: "Куда заедете?",
               onChange: (city) => {
                 setDestinations((state) => [city, ...state]);
               },
@@ -112,7 +113,7 @@ export function Component() {
           }
         />
       </View>
-    </BottomSheetView>
+    </View>
   );
 }
 

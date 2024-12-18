@@ -1,4 +1,9 @@
-import { CameraOptions, LngLatLike, PaddingOptions } from "maplibre-gl";
+import {
+  CameraOptions,
+  LngLatBoundsLike,
+  LngLatLike,
+  PaddingOptions,
+} from "maplibre-gl";
 import { useEffect } from "react";
 
 import { useMap } from "../context";
@@ -53,6 +58,12 @@ export interface CameraRef {
     padding?: number | number[],
     animationDuration?: number
   ): void;
+  fitBoundsToRadius(
+    center: Position,
+    radius: number,
+    padding?: number | number[],
+    animationDuration?: number
+  ): void;
 }
 
 export function Camera(props: {
@@ -79,6 +90,33 @@ export function Camera(props: {
 
   if (props.api) {
     props.api({
+      fitBoundsToRadius(
+        center: Position,
+        radius: number,
+        padding: number | number[] = 0,
+        animationDuration = 0
+      ) {
+        const earthRadius = 6371000;
+
+        const lat = center[1];
+        const lng = center[0];
+        const latRadius = (radius / earthRadius) * (180 / Math.PI);
+        const lngRadius =
+          (radius / (earthRadius * Math.cos((lat * Math.PI) / 180))) *
+          (180 / Math.PI);
+
+        const bounds: LngLatBoundsLike = [
+          [lng - lngRadius, lat - latRadius],
+          [lng + lngRadius, lat + latRadius],
+        ];
+
+        if (map) {
+          map.fitBounds(bounds, {
+            padding: buildMapboxGlPadding(padding),
+            duration: animationDuration,
+          });
+        }
+      },
       fitBounds(
         northEastCoordinates: Position,
         southWestCoordinates: Position,

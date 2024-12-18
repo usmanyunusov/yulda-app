@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-
-import { STALE } from "#/state/queries";
+import type { Point } from "geojson";
+import { STALE } from ".";
 
 const RQKEY_ROOT = "orders";
 export const RQKEY = () => [RQKEY_ROOT];
@@ -10,7 +10,7 @@ export interface IOrder {
   type: "driver" | "passenger";
   car_id: number;
   price: number;
-  count: number;
+  seat_count: number;
   start_at: string;
   shape: string;
   points: {
@@ -19,12 +19,31 @@ export interface IOrder {
   }[];
 }
 
+export interface IOrderItem {
+  _id: string;
+  type: "driver" | "passenger";
+  route_id: string;
+  points: {
+    _id: string;
+    title: string;
+    point: {
+      type: "TRIP_ARRIVAL" | "TRIP_DEPARTURE" | "PICKUP";
+      title: string;
+      point: Point;
+    }[];
+  }[];
+}
+
+export interface IOrderList {
+  list: IOrderItem[];
+}
+
 export function useOrderCreateMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<any, Error, IOrder>({
     mutationFn: async (order) => {
-      const { data } = await axios.post(`http://localhost:8082/order`, order);
+      const { data } = await axios.post(`https://dispetcher.yulda.localhost/order`, order);
 
       console.log(data);
     },
@@ -37,8 +56,8 @@ export function useOrderCreateMutation() {
 }
 
 export function useOrdersQuery({ query }: { query: number[][] }) {
-  return useQuery<any[], Error>({
-    // staleTime: STALE.MINUTES.ONE,
+  return useQuery<IOrderList, Error>({
+    staleTime: STALE.MINUTES.ONE,
     queryKey: ["orders", query],
     async queryFn() {
       if (!query) {
@@ -46,7 +65,7 @@ export function useOrdersQuery({ query }: { query: number[][] }) {
       }
 
       const { data } = await axios.get(
-        `http://localhost:8082/orders?q=${query
+        `https://dispetcher.yulda.localhost/orders?q=${query
           .map((i) => i.join(","))
           .join(";")}`
       );

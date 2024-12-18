@@ -26,16 +26,6 @@ module.exports = function (config) {
         favicon: "./assets/images/favicon.png",
         bundler: "metro",
       },
-      // plugins: [
-      //   [
-      //     "@rnmapbox/maps",
-      //     {
-      //       RNMapboxMapsUseV11: true,
-      //       RNMapboxMapsDownloadToken:
-      //         "pk.eyJ1IjoidXNtYW55dW51c292IiwiYSI6ImNtMzc5OHdsODBkMGgybnJ4ZTl1NGRycWQifQ.lE36CiZ9JzFzc5oVTvG0Lg",
-      //     },
-      //   ],
-      // ],
     },
   };
 };

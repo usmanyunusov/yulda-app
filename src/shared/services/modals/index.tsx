@@ -13,6 +13,7 @@ export interface EmptyModal {
 export interface SuggestModal {
   name: "suggest-modal";
   value?: string;
+  placeholder?: string;
   onChange?: (value: City) => void;
 }
 
@@ -61,6 +62,8 @@ const ModalControlContext = React.createContext<{
   closeModal: () => false,
   closeAllModals: () => false,
 });
+
+export const DEFAULT_SNAPPOINTS = ["90%"];
 
 export function Provider({ children }: React.PropsWithChildren<{}>) {
   const [activeModals, setActiveModals] = React.useState<Modal[]>([]);

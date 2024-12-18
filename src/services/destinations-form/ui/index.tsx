@@ -1,5 +1,5 @@
 import { BottomSheetView, useBottomSheet } from "@gorhom/bottom-sheet";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useRoute } from "#/services/search-order";
 import { useModalControls } from "#/shared/services/modals";
@@ -17,7 +17,10 @@ export function Component() {
   const { close } = useBottomSheet();
 
   return (
-    <BottomSheetView style={[a.p_sm]}>
+    <BottomSheetView style={[a.gap_sm, a.p_sm]}>
+      <View>
+        <Text style={[styles.title, a.py_sm]}>Остановки</Text>
+      </View>
       <View style={[a.gap_sm]}>
         {destinations.map((city, index) => (
           <Pressable
@@ -137,3 +140,11 @@ export function Component() {
     </BottomSheetView>
   );
 }
+
+const styles = StyleSheet.create({
+  title: {
+    fontSize: 16,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+});

@@ -1,18 +1,14 @@
 import React, { useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
-import {
-  BottomSheetScrollView,
-  BottomSheetView,
-  useBottomSheet,
-} from "@gorhom/bottom-sheet";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { useBottomSheet } from "@gorhom/bottom-sheet";
 
-import { useModalControls } from "#/shared/services/modals";
 import { SearchInput } from "#/shared/ui/forms/search-input";
 import { atoms as a } from "#/shared/lib/atoms";
 import { City, useCitiesQuery } from "#/state/queries/cities";
 
 export function Component(props: {
   value?: string;
+  placeholder?: string;
   onChange?: (value: City) => void;
 }) {
   const { close } = useBottomSheet();
@@ -32,24 +28,19 @@ export function Component(props: {
   }, []);
 
   return (
-    <BottomSheetView style={{ flex: 1 }}>
-      <View style={[a.w_full, a.relative, a.p_sm, { flexShrink: 1 }]}>
+    <View style={[a.flex_1]}>
+      <View style={[a.w_full, a.relative, a.p_sm, a.flex_shrink]}>
         <View style={[a.w_full, a.relative]}>
           <SearchInput
             ref={inputRef}
             value={place}
             onChangeText={setPlace}
-            placeholder="Введите адрес"
+            placeholder={props.placeholder || "Введите адрес"}
             onClearText={() => setPlace("")}
           />
         </View>
 
-        <BottomSheetScrollView
-          style={{
-            width: "100%",
-            flexShrink: 1,
-          }}
-        >
+        <ScrollView style={[a.flex_shrink]}>
           {cities.data &&
             cities.data.map((city, index) => (
               <Item
@@ -62,9 +53,9 @@ export function Component(props: {
                 }}
               />
             ))}
-        </BottomSheetScrollView>
+        </ScrollView>
       </View>
-    </BottomSheetView>
+    </View>
   );
 }
 

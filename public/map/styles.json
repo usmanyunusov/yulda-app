@@ -18,11 +18,11 @@
   "sources": {
     "openmaptiles": {
       "type": "vector",
-      "url": "/assets/map/origin.json"
+      "url": "/map/origin.json"
     }
   },
-  "sprite": "/assets/map/icons/",
-  "glyphs": "/assets/map/fonts/{fontstack}/{range}.pbf",
+  "sprite": "/map/icons/",
+  "glyphs": "/map/fonts/{fontstack}/{range}.pbf",
   "layers": [
     {
       "id": "background",

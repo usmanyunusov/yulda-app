@@ -4,7 +4,10 @@ import { StyleProp, View, ViewStyle } from "react-native";
 import { MapContext } from "../context";
 import { useEffect, useRef } from "react";
 
-type MapViewProps = React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
+type MapViewProps = React.PropsWithChildren<{
+  style?: StyleProp<ViewStyle>;
+  api?: (props: Map | null) => void;
+}>;
 
 export function MapView(props: MapViewProps) {
   const map = useRef<Map | null>(null);
@@ -12,8 +15,15 @@ export function MapView(props: MapViewProps) {
   useEffect(() => {
     map.current = new maplibregl.Map({
       container: "map",
-      style: "/assets/map/styles.json",
+      style: "/map/styles.json",
+      attributionControl: false,
+      center: [55.947499, 54.726141],
+      zoom: 14.9,
     });
+
+    if (props.api) {
+      props.api(map.current);
+    }
   }, []);
 
   return (

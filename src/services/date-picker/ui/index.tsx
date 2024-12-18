@@ -12,7 +12,6 @@ import {
   formatDateShortMonth,
   formatISODate,
   formatISODateUTC,
-  formatTime,
   getNextTwoWeeksDates,
   getThirtyMinuteIntervals,
 } from "../lib";
@@ -38,151 +37,140 @@ export function Component({
   );
 
   return (
-    <BottomSheetView style={[a.pb_sm, a.gap_lg]}>
-      <View style={[a.pl_sm, a.pr_sm]}>
-        <Toggle.Group
-          label="Select how long to mute this word for."
-          type="radio"
-          values={[startAt]}
-          onChange={(values) => {
-            setStartedAt(new UTCDate(values[0]).toISOString());
-            setStartHour("08:00");
-          }}
-        >
-          <Text
-            style={[
-              a.pb_xs,
-              a.text_sm,
-              a.font_bold,
-              t.atoms.text_contrast_medium,
-            ]}
+    <BottomSheetView style={[a.gap_lg]}>
+      <View style={[a.p_sm, a.gap_sm]}>
+        <View style={[a.p_sm, a.gap_sm, styles.field]}>
+          <Toggle.Group
+            label="Select how long to mute this word for."
+            type="radio"
+            values={[startAt]}
+            onChange={(values) => {
+              setStartedAt(new UTCDate(values[0]).toISOString());
+              setStartHour("08:00");
+            }}
           >
-            Дата поездки
-          </Text>
+            <Text
+              style={[
+                a.pb_xs,
+                a.text_sm,
+                a.font_bold,
+                t.atoms.text_contrast_medium,
+              ]}
+            >
+              Дата поездки
+            </Text>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={[styles.scrollContainer]}
-          >
-            {days.map(({ iso_date, short }, index, arr) => (
-              <View
-                key={iso_date}
-                style={[
-                  a.flex_row,
-                  a.justify_start,
-                  a.align_center,
-                  a.gap_sm,
-                  index !== 0 && a.ml_xs,
-                  index !== arr.length - 1 && a.mr_xs,
-                ]}
-              >
-                <Toggle.Item
-                  label="Mute this word until you unmute it"
-                  name={iso_date}
-                  value={short === formatDateShortMonth(startAt)}
-                  style={[a.flex_1]}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[styles.scrollContainer]}
+            >
+              {days.map(({ iso_date, short }, index, arr) => (
+                <View
+                  key={iso_date}
+                  style={[
+                    a.flex_row,
+                    a.justify_start,
+                    a.align_center,
+                    a.gap_sm,
+                    index !== 0 && a.ml_xs,
+                    index !== arr.length - 1 && a.mr_xs,
+                  ]}
                 >
-                  <TargetToggle>
-                    <View
-                      style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}
-                    >
-                      <Toggle.Radio />
-                      <Toggle.LabelText style={[a.flex_1]}>
-                        {index === 0 ? "Сегодня" : short}
-                      </Toggle.LabelText>
-                    </View>
-                  </TargetToggle>
-                </Toggle.Item>
-              </View>
-            ))}
-          </ScrollView>
-        </Toggle.Group>
-      </View>
+                  <Toggle.Item
+                    label="Mute this word until you unmute it"
+                    name={iso_date}
+                    value={short === formatDateShortMonth(startAt)}
+                    style={[a.flex_1]}
+                  >
+                    <TargetToggle>
+                      <View
+                        style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}
+                      >
+                        <Toggle.Radio />
+                        <Toggle.LabelText style={[a.flex_1]}>
+                          {index === 0 ? "Сегодня" : short}
+                        </Toggle.LabelText>
+                      </View>
+                    </TargetToggle>
+                  </Toggle.Item>
+                </View>
+              ))}
+            </ScrollView>
+          </Toggle.Group>
 
-      <View style={[a.pl_sm, a.pr_sm]}>
-        <Toggle.Group
-          label="Select how long to mute this word for."
-          type="radio"
-          values={[startHour]}
-          onChange={(values) => {
-            const time = values[0];
-            setStartHour(time);
-          }}
-        >
-          <Text
-            style={[
-              a.pb_xs,
-              a.text_sm,
-              a.font_bold,
-              t.atoms.text_contrast_medium,
-            ]}
+          <Toggle.Group
+            label="Select how long to mute this word for."
+            type="radio"
+            values={[startHour]}
+            onChange={(values) => {
+              const time = values[0];
+              setStartHour(time);
+            }}
           >
-            Время выезда
-          </Text>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={[styles.scrollContainer]}
-          >
-            {hours.map(({ date, short, hours, minuts }, index, arr) => (
-              <View
-                key={`${short}-${index}`}
-                style={[
-                  a.flex_row,
-                  a.justify_start,
-                  a.align_center,
-                  a.gap_sm,
-                  index !== 0 && a.ml_xs,
-                  index !== arr.length - 1 && a.mr_xs,
-                ]}
-              >
-                <Toggle.Item
-                  label="Mute this word until you unmute it"
-                  name={short}
-                  style={[a.flex_1]}
-                  onChange={() => {
-                    const time = new Date(startAt);
-
-                    time.setHours(hours);
-                    time.setMinutes(minuts);
-
-                    setStartedAt(formatISODateUTC(formatISO(date)));
-                  }}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[styles.scrollContainer]}
+            >
+              {hours.map(({ date, short, hours, minuts }, index, arr) => (
+                <View
+                  key={`${short}-${index}`}
+                  style={[
+                    a.flex_row,
+                    a.justify_start,
+                    a.align_center,
+                    a.gap_sm,
+                    index !== 0 && a.ml_xs,
+                    index !== arr.length - 1 && a.mr_xs,
+                  ]}
                 >
-                  <TargetToggle>
-                    <View
-                      style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}
-                    >
-                      <Toggle.Radio />
-                      <Toggle.LabelText style={[a.flex_1]}>
-                        {short}
-                      </Toggle.LabelText>
-                    </View>
-                  </TargetToggle>
-                </Toggle.Item>
-              </View>
-            ))}
-          </ScrollView>
-        </Toggle.Group>
-      </View>
+                  <Toggle.Item
+                    label="Mute this word until you unmute it"
+                    name={short}
+                    style={[a.flex_1]}
+                    onChange={() => {
+                      const time = new Date(startAt);
 
-      <View style={[a.pl_sm, a.pr_sm, a.pt_lg]}>
-        <Button
-          label={`Reload conversations`}
-          color="secondary_inverted"
-          size="large"
-          variant="solid"
-          // disabled
-          style={[a.flex_1]}
-          onPress={() => {
-            onSubmit?.(startAt);
-            close();
-          }}
-        >
-          <ButtonText>Готово</ButtonText>
-        </Button>
+                      time.setHours(hours);
+                      time.setMinutes(minuts);
+
+                      setStartedAt(formatISODateUTC(formatISO(date)));
+                    }}
+                  >
+                    <TargetToggle>
+                      <View
+                        style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}
+                      >
+                        <Toggle.Radio />
+                        <Toggle.LabelText style={[a.flex_1]}>
+                          {short}
+                        </Toggle.LabelText>
+                      </View>
+                    </TargetToggle>
+                  </Toggle.Item>
+                </View>
+              ))}
+            </ScrollView>
+          </Toggle.Group>
+        </View>
+
+        <View>
+          <Button
+            label={`Reload conversations`}
+            color="secondary_inverted"
+            size="large"
+            variant="solid"
+            // disabled
+            style={[a.flex_1]}
+            onPress={() => {
+              onSubmit?.(startAt);
+              close();
+            }}
+          >
+            <ButtonText>Готово</ButtonText>
+          </Button>
+        </View>
       </View>
     </BottomSheetView>
   );
@@ -229,5 +217,11 @@ const styles = StyleSheet.create({
 
   button: {
     marginTop: 8,
+  },
+
+  field: {
+    backgroundColor: "rgb(241, 243, 245)",
+    borderRadius: 16,
+    overflow: "hidden",
   },
 });

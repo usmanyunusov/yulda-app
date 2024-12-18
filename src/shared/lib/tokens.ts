@@ -8,6 +8,7 @@ export const color = {
 } as const;
 
 export const space = {
+  _3xs: 1,
   _2xs: 2,
   xs: 4,
   sm: 8,

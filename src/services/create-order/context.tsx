@@ -4,7 +4,7 @@ export type Order = {
   type: "driver" | "passenger";
   car_id: number;
   price: number;
-  count: number;
+  seat_count: number;
   start_at: string;
   departure_address: string;
   destination_address: string;
@@ -29,7 +29,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
     type: "driver",
     car_id: 1,
     price: 800,
-    count: 1,
+    seat_count: 1,
     start_at: "",
     departure_address: "",
     departure_point: { lat: null, lng: null },

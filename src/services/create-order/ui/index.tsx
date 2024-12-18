@@ -53,7 +53,10 @@ export function Component() {
   );
 
   const tripType = React.useMemo(() => orderForm.type, [orderForm.type]);
-  const count = React.useMemo(() => orderForm.count, [orderForm.count]);
+  const seatCount = React.useMemo(
+    () => orderForm.seat_count,
+    [orderForm.seat_count]
+  );
 
   const setTripType = React.useCallback(
     (value: "driver" | "passenger") => {
@@ -62,11 +65,11 @@ export function Component() {
     [setOrderForm]
   );
 
-  const setCount = React.useCallback(
+  const setSeatCount = React.useCallback(
     (value: number) => {
       setOrderForm((state) => ({
         ...state,
-        count: Math.max(1, Math.min(6, value)),
+        seat_count: Math.max(1, Math.min(6, value)),
       }));
     },
     [setOrderForm]
@@ -76,7 +79,7 @@ export function Component() {
     if (places.length >= 2) {
       await createOrder({
         type: tripType,
-        count: count,
+        seat_count: seatCount,
         price: 1000,
         car_id: 1,
         start_at: startAt,
@@ -87,7 +90,7 @@ export function Component() {
         })),
       });
     }
-  }, [tripType, places, count, startAt, collections]);
+  }, [tripType, places, seatCount, startAt, collections]);
 
   return (
     <BottomSheetView style={[a.flex_shrink, a.gap_sm, a.p_sm]}>
@@ -134,6 +137,7 @@ export function Component() {
             openModal({
               name: "suggest-modal",
               value: departure?.title,
+              placeholder: "Откуда поедете?",
               onChange: setDeparture,
             })
           }
@@ -147,6 +151,7 @@ export function Component() {
               openModal({
                 name: "suggest-modal",
                 value: destinations[0]?.title,
+                placeholder: "Куда поедете?",
                 onChange: (city) => {
                   setDestinations(() => [city]);
                 },
@@ -160,6 +165,7 @@ export function Component() {
           onPlusPress={() =>
             openModal({
               name: "suggest-modal",
+              placeholder: "Куда заедете?",
               onChange: (city) => {
                 setDestinations((state) => [city, ...state]);
               },
@@ -192,53 +198,24 @@ export function Component() {
       </View>
 
       <View>
-        <View
-          style={{
-            alignItems: "center",
-            flexDirection: "row",
-          }}
-        >
-          <Button
-            label={`Reload conversations`}
-            size="small"
-            variant="solid"
-            color="secondary"
-            onPress={() => setCount(count - 1)}
-            style={{
-              borderTopRightRadius: 0,
-              borderBottomRightRadius: 0,
-              borderTopLeftRadius: 16,
-              borderBottomLeftRadius: 16,
-              paddingTop: 18,
-              paddingBottom: 18,
-              flexBasis: 52,
-            }}
-          >
-            <ButtonIcon icon={MinusIcon} size="lg" />
-          </Button>
+        <View style={[a.flex_row, a.align_center, a.gap_sm]}>
           <View
             style={[
               {
                 backgroundColor: "rgb(241, 243, 245)",
-                borderLeftWidth: 2,
-                borderRightWidth: 2,
-                borderColor: "#fff",
-                flex: 2,
-                flexBasis: "auto",
+                flex: 1,
                 height: "100%",
                 alignItems: "center",
                 justifyContent: "center",
                 padding: 12,
+                borderRadius: 16,
               },
             ]}
           >
             <Text
               style={[
-                // a.font_bold,
                 a.text_md,
                 {
-                  // userSelect: "none",
-
                   color: t.atoms.text_contrast_high.color,
                   textAlign: "center",
                 },
@@ -247,33 +224,53 @@ export function Component() {
                 }),
               ]}
             >
-              {count}{" "}
+              {seatCount}{" "}
               {plural(
                 tripType === "driver"
                   ? ["свободное место", "свободных места", "свободных мест"]
                   : ["пассажир", "пассажира", "пассажиров"],
-                count
+                seatCount
               )}
             </Text>
           </View>
-          <Button
-            label={`Reload conversations`}
-            size="small"
-            variant="solid"
-            color="secondary"
-            onPress={() => setCount(count + 1)}
-            style={{
-              borderTopLeftRadius: 0,
-              borderBottomLeftRadius: 0,
-              borderTopRightRadius: 16,
-              borderBottomRightRadius: 16,
-              paddingTop: 18,
-              paddingBottom: 18,
-              flexBasis: 52,
-            }}
-          >
-            <ButtonIcon icon={PlusIcon} size="lg" />
-          </Button>
+          <View style={[a.gap_2xs, a.flex_row, { flexBasis: 106 }]}>
+            <Button
+              label={`Reload conversations`}
+              size="small"
+              variant="solid"
+              color="secondary"
+              onPress={() => setSeatCount(seatCount - 1)}
+              style={{
+                borderTopRightRadius: 0,
+                borderBottomRightRadius: 0,
+                borderTopLeftRadius: 16,
+                borderBottomLeftRadius: 16,
+                paddingTop: 18,
+                paddingBottom: 18,
+                flexBasis: 52,
+              }}
+            >
+              <ButtonIcon icon={MinusIcon} size="lg" />
+            </Button>
+            <Button
+              label={`Reload conversations`}
+              size="small"
+              variant="solid"
+              color="secondary"
+              onPress={() => setSeatCount(seatCount + 1)}
+              style={{
+                borderTopLeftRadius: 0,
+                borderBottomLeftRadius: 0,
+                borderTopRightRadius: 16,
+                borderBottomRightRadius: 16,
+                paddingTop: 18,
+                paddingBottom: 18,
+                flexBasis: 52,
+              }}
+            >
+              <ButtonIcon icon={PlusIcon} size="lg" />
+            </Button>
+          </View>
         </View>
       </View>
 

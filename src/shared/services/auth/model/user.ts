@@ -1,7 +1,5 @@
 import {
-  attach,
   createEffect,
-  createEvent,
   createStore,
   type EventCallable,
   sample,
@@ -17,8 +15,6 @@ const createAuthClientFx = createEffect(() => {
   });
 });
 
-const reset = createEvent();
-
 const $guestia = createStore<AuthClient | null>(null, {
   serialize: "ignore",
 }).on(createAuthClientFx.doneData, (_, guestia) => guestia);
@@ -26,22 +22,6 @@ const $guestia = createStore<AuthClient | null>(null, {
 const guestiaInited = sample({
   clock: $guestia,
   filter: Boolean,
-});
-
-const resetFx = attach({
-  source: $guestia,
-  effect: (guestia) => {
-    if (!guestia) {
-      throw new Error("Guestia method called before initialization");
-    }
-
-    return guestia.reset();
-  },
-});
-
-sample({
-  clock: reset,
-  target: resetFx,
 });
 
 const createGuestiaSubscription = <T>(
@@ -67,7 +47,6 @@ export const userModel = {
   },
   inputs: {
     createGuestiaSubscription,
-    reset,
   },
   internals: {
     createAuthClientFx,

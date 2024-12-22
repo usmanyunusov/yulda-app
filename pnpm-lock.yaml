@@ -14,6 +14,9 @@ importers:
       '@expo/webpack-config':
         specifier: ^19.0.1
         version: 19.0.1(expo@52.0.19(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@expo/metro-runtime@3.2.3(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0)))(graphql@15.8.0)(react-native-webview@13.12.5(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0))(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0))
+      '@farfetched/core':
+        specifier: ^0.13.0
+        version: 0.13.0(effector@23.2.3)
       '@gorhom/bottom-sheet':
         specifier: ^5.0.6
         version: 5.0.6(@types/react@18.3.17)(react-native-gesture-handler@2.20.2(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0))(react-native-reanimated@3.16.3(@babel/core@7.26.0)(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0))(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0)
@@ -50,6 +53,12 @@ importers:
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
+      effector:
+        specifier: ^23.2.3
+        version: 23.2.3
+      effector-react:
+        specifier: ^23.3.0
+        version: 23.3.0(effector@23.2.3)(react@18.2.0)
       eventemitter3:
         specifier: ^5.0.1
         version: 5.0.1
@@ -68,6 +77,12 @@ importers:
       nanoid:
         specifier: ^5.0.9
         version: 5.0.9
+      oatmeal-cookie:
+        specifier: ^0.0.1
+        version: 0.0.1
+      patronum:
+        specifier: ^2.3.0
+        version: 2.3.0(effector@23.2.3)
       react:
         specifier: 18.2.0
         version: 18.2.0
@@ -956,6 +971,11 @@ packages:
   '@expo/xcpretty@4.3.1':
     resolution: {integrity: sha512-sqXgo1SCv+j4VtYEwl/bukuOIBrVgx6euIoCat3Iyx5oeoXwEA2USCoeL0IPubflMxncA2INkqJ/Wr3NGrSgzw==}
     hasBin: true
+
+  '@farfetched/core@0.13.0':
+    resolution: {integrity: sha512-rA4SnJAEN1Y1uTFnqAKpb7m9UNOPTjcSrA8uFtsPyuKN1HeCauEPpDQ4inmgsM9rdpCfFnKDg5OFxWmUmFuPZQ==}
+    peerDependencies:
+      effector: ^23.0.0
 
   '@gorhom/bottom-sheet@5.0.6':
     resolution: {integrity: sha512-SI/AhPvgRfnCWN6/+wbE6TXwRE4X8F2fLyE4L/0bRwgE34Zenq585qLT139uEcfCIyovC2swC3ICqQpkmWEcFA==}
@@ -2600,6 +2620,17 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
+  effector-react@23.3.0:
+    resolution: {integrity: sha512-QR0+x1EnbiWhO80Yc0GVF+I9xCYoxBm3t+QLB5Wg+1uY1Q1BrSWDmKvJaJJZ/+9BU4RAr25yS5J2EkdWnicu8g==}
+    engines: {node: '>=11.0.0'}
+    peerDependencies:
+      effector: ^23.0.0
+      react: '>=16.8.0 <20.0.0'
+
+  effector@23.2.3:
+    resolution: {integrity: sha512-nBk3pzdJKT/Sn3OhLUurZoxKXUBd+iqiYHNoBRDFc8EE/vXp2JPNsickX59ZjlDbsWZwTMCVV3tovxjRo+vMGQ==}
+    engines: {node: '>=11.0.0'}
+
   electron-to-chromium@1.5.63:
     resolution: {integrity: sha512-ddeXKuY9BHo/mw145axlyWjlJ1UBt4WK3AlvkT7W2AbqfRQoacVoRUCF6wL3uIx/8wT9oLKXzI+rFqHHscByaA==}
 
@@ -3943,6 +3974,9 @@ packages:
   nullthrows@1.1.1:
     resolution: {integrity: sha512-2vPPEi+Z7WqML2jZYddDIfy5Dqb0r2fze2zTxNNknZaFpVHU3mFB3R+DWeJWGVx0ecvttSGlJTI+WG+8Z4cDWw==}
 
+  oatmeal-cookie@0.0.1:
+    resolution: {integrity: sha512-aJd8jngBsErh28dybDb4E3AmXeoiCPR9xaKphTnDC8nBO8/250fzfjn2bzdbD6zQabPVrXH9Bpqg81IT3P4WIQ==}
+
   ob1@0.81.0:
     resolution: {integrity: sha512-6Cvrkxt1tqaRdWqTAMcVYEiO5i1xcF9y7t06nFdjFqkfPsEloCf8WwhXdwBpNUkVYSQlSGS7cDgVQR86miBfBQ==}
     engines: {node: '>=18.18'}
@@ -4105,6 +4139,11 @@ packages:
   path-type@4.0.0:
     resolution: {integrity: sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==}
     engines: {node: '>=8'}
+
+  patronum@2.3.0:
+    resolution: {integrity: sha512-BfKIOpoymVz6XnkOn8Fi5QZ1a3r/3lXdd8BcdHmYDbIXPTIRnD1EPFBFev/DheWnOge6/ZswEqgNF2ANLGOxLw==}
+    peerDependencies:
+      effector: ^23
 
   pbf@3.3.0:
     resolution: {integrity: sha512-XDF38WCH3z5OV/OVa8GKUNtLAyneuzbCisx7QUCF8Q6Nutx0WnJrQe5O+kOtBlLfRNUws98Y58Lblp+NJG5T4Q==}
@@ -5265,6 +5304,11 @@ packages:
     resolution: {integrity: sha512-7vI3fBuyRcP91pazVboc4qu+6ZqM8izPWX9k7cRnT8hbD5svslcknsh3S9BUhaK11OmgTV4oWZZVSeQAiV53SQ==}
     peerDependencies:
       react: '>=16.8'
+
+  use-sync-external-store@1.4.0:
+    resolution: {integrity: sha512-9WXSPC5fMv61vaupRkCKCxsPxBocVnwakBEkMIHHpkTTg6icbJtg6jzgtLDm4bl3cSHAca52rYWih0k4K3PfHw==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
@@ -6787,6 +6831,10 @@ snapshots:
       find-up: 5.0.0
       js-yaml: 4.1.0
 
+  '@farfetched/core@0.13.0(effector@23.2.3)':
+    dependencies:
+      effector: 23.2.3
+
   '@gorhom/bottom-sheet@5.0.6(@types/react@18.3.17)(react-native-gesture-handler@2.20.2(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0))(react-native-reanimated@3.16.3(@babel/core@7.26.0)(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0))(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@gorhom/portal': 1.0.14(react-native@0.76.5(@babel/core@7.26.0)(@babel/preset-env@7.26.0(@babel/core@7.26.0))(@react-native-community/cli-server-api@13.6.9)(@types/react@18.3.17)(react@18.2.0))(react@18.2.0)
@@ -6873,7 +6921,7 @@ snapshots:
     dependencies:
       '@types/istanbul-lib-coverage': 2.0.6
       '@types/istanbul-reports': 3.0.4
-      '@types/node': 22.10.2
+      '@types/node': 20.14.3
       '@types/yargs': 15.0.19
       chalk: 4.1.2
     optional: true
@@ -9490,6 +9538,14 @@ snapshots:
 
   ee-first@1.1.1: {}
 
+  effector-react@23.3.0(effector@23.2.3)(react@18.2.0):
+    dependencies:
+      effector: 23.2.3
+      react: 18.2.0
+      use-sync-external-store: 1.4.0(react@18.2.0)
+
+  effector@23.2.3: {}
+
   electron-to-chromium@1.5.63: {}
 
   emoji-regex@8.0.0: {}
@@ -11003,6 +11059,8 @@ snapshots:
 
   nullthrows@1.1.1: {}
 
+  oatmeal-cookie@0.0.1: {}
+
   ob1@0.81.0:
     dependencies:
       flow-enums-runtime: 0.0.6
@@ -11160,6 +11218,10 @@ snapshots:
   path-to-regexp@0.1.10: {}
 
   path-type@4.0.0: {}
+
+  patronum@2.3.0(effector@23.2.3):
+    dependencies:
+      effector: 23.2.3
 
   pbf@3.3.0:
     dependencies:
@@ -12358,6 +12420,10 @@ snapshots:
       punycode: 2.3.1
 
   use-latest-callback@0.2.3(react@18.2.0):
+    dependencies:
+      react: 18.2.0
+
+  use-sync-external-store@1.4.0(react@18.2.0):
     dependencies:
       react: 18.2.0
 

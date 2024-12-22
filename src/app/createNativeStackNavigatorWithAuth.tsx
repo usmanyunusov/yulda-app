@@ -18,12 +18,12 @@ import type {
 import { NativeStackView } from "@react-navigation/native-stack";
 import type { NativeStackNavigatorProps } from "@react-navigation/native-stack/src/types";
 
-import { useSession } from "#/shared/services/session";
-import { useLoggedOutView } from "#/shared/services/shell/logged-out";
 import { isNative } from "#/shared/lib/detection";
 import { atoms as a } from "#/shared/lib/atoms";
 
 import { LoggedOut } from "./layouts/logged-out";
+import { useUnit } from "effector-react";
+import { authService } from "#/shared/services/auth";
 
 type NativeStackNavigationOptionsWithAuth = NativeStackNavigationOptions & {
   requireAuth?: boolean;
@@ -79,17 +79,15 @@ function NativeStackNavigator({
   );
 
   // --- our custom logic starts here ---
-  const { hasSession } = useSession();
   const activeRoute = state.routes[state.index];
   const activeDescriptor = descriptors[activeRoute.key];
   const activeRouteRequiresAuth = activeDescriptor.options.requireAuth ?? false;
-  const { showLoggedOut } = useLoggedOutView();
 
-  if (!hasSession && (activeRouteRequiresAuth || isNative)) {
-    return <LoggedOut />;
-  }
+  const { isAuthorized } = useUnit({
+    isAuthorized: authService.outputs.$isAuthorized,
+  });
 
-  if (showLoggedOut) {
+  if (!isAuthorized && (activeRouteRequiresAuth || isNative)) {
     return <LoggedOut />;
   }
 
@@ -100,7 +98,7 @@ function NativeStackNavigator({
     newDescriptors[key] = {
       ...descriptor,
       render() {
-        if (requireAuth && !hasSession) {
+        if (requireAuth && !isAuthorized) {
           return <View />;
         } else {
           return descriptor.render();

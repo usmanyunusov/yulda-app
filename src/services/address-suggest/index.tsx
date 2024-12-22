@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { useBottomSheet } from "@gorhom/bottom-sheet";
+import { useUnit } from "effector-react";
 
 import { SearchInput } from "#/shared/ui/forms/search-input";
 import { atoms as a } from "#/shared/lib/atoms";
-import { City, useCitiesQuery } from "#/state/queries/cities";
+import { City } from "#/shared/services/api";
+
+import { apiModel } from "./model";
 
 export function Component(props: {
   value?: string;
@@ -12,10 +15,15 @@ export function Component(props: {
   onChange?: (value: City) => void;
 }) {
   const { close } = useBottomSheet();
+
+  const searchQuery = useUnit({
+    data: apiModel.internals.query.$data,
+    refresh: apiModel.internals.query.refresh,
+  });
+
   const inputRef = React.useRef<TextInput | null>(null);
 
   const [place, setPlace] = useState("");
-  const cities = useCitiesQuery(place);
 
   React.useEffect(() => {
     setPlace(props.value || "");
@@ -26,6 +34,11 @@ export function Component(props: {
       inputRef.current?.focus();
     }, 100);
   }, []);
+
+  React.useEffect(() => {
+    if (!place) return;
+    searchQuery.refresh({ query: place });
+  }, [place]);
 
   return (
     <View style={[a.flex_1]}>
@@ -41,8 +54,8 @@ export function Component(props: {
         </View>
 
         <ScrollView style={[a.flex_shrink]}>
-          {cities.data &&
-            cities.data.map((city, index) => (
+          {searchQuery.data &&
+            searchQuery.data.map((city, index) => (
               <Item
                 key={`${index}_${city.title}`}
                 name={city.title}

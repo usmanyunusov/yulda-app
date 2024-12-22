@@ -37,7 +37,10 @@ const FlatNavigator = () => {
       <Flat.Screen
         name="Home"
         getComponent={() => HomeScreen}
-        options={{ title: title("Главная") }}
+        options={{
+          title: title("Главная"),
+          requireAuth: true,
+        }}
       />
     </Flat.Navigator>
   );
@@ -99,7 +102,7 @@ const LINKING = {
 
 function RoutesContainer({ children }: React.PropsWithChildren<{}>) {
   function onReady() {
-    console.log("Navigation ready");
+    console.log("Navigation ready...");
   }
 
   return (

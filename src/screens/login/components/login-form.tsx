@@ -1,11 +1,11 @@
-import { authService } from "#/shared/services/auth";
-import { Button } from "#/shared/ui/forms/button";
-import { ButtonText } from "#/shared/ui/forms/toggle-button";
-import { useUnit } from "effector-react";
 import { Text, View } from "react-native";
 
+import { useModel } from "#/shared/lib/composer";
+import { authService } from "#/shared/services/auth";
+import { Button, ButtonText } from "#/shared/ui/forms/button";
+
 export function LoginForm() {
-  const model = useUnit({
+  const { actions } = useModel({
     login: authService.inputs.login,
   });
 
@@ -18,7 +18,7 @@ export function LoginForm() {
           color="primary"
           label="Login"
           onPress={() => {
-            model.login("vk");
+            actions.login("vk");
           }}
         >
           <ButtonText>Войти с VK ID</ButtonText>

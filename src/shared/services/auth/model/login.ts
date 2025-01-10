@@ -1,11 +1,11 @@
 import { attach, createEvent, sample } from "effector";
 
-import { userModel } from "./user";
+import { guestiaModel } from "./guestia";
 import { type AvailableLoginMethods } from "#/shared/lib/oauth-client";
 
 const loginFx = attach({
-  source: userModel.outputs.$guestia,
-  effect: (guestia, type: AvailableLoginMethods) => {
+  source: guestiaModel.outputs.$guestia,
+  effect: async (guestia, type: AvailableLoginMethods) => {
     if (!guestia) {
       throw new Error("Guestia method called before initialization");
     }

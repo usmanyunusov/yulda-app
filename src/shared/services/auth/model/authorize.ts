@@ -1,12 +1,12 @@
 import { attach, createEvent, createStore, sample } from "effector";
-import { debug, equals } from "patronum";
+import { equals } from "patronum";
 
 import { AuthRequsetStatus, AuthStatus } from "../const";
 import { jwtModel } from "./jwt";
-import { userModel } from "./user";
+import { guestiaModel } from "./guestia";
 
 const authorizeFx = attach({
-  source: userModel.outputs.$guestia,
+  source: guestiaModel.outputs.$guestia,
   effect: (guestia) => {
     if (!guestia) {
       throw new Error("Guestia method called before initialization");

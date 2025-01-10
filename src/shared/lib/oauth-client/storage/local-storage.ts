@@ -1,35 +1,35 @@
-import { EventEmitter } from "../event-emitter";
+import storage from "@react-native-async-storage/async-storage";
 
 export default class LocalStorage {
-  static get(key: string): string | null {
+  static async get(key: string): Promise<string | null> {
     try {
-      return localStorage.getItem(key);
+      return await storage.getItem(key);
     } catch (t) {
       return null;
     }
   }
 
-  static set(key: string, value: string): void {
-    setToLocalStorage(key, value);
+  static async set(key: string, value: string): Promise<void> {
+    await storage.setItem(key, value);
   }
 
-  static remove(key: string): void {
+  static async remove(key: string): Promise<void> {
     try {
-      localStorage.removeItem(key);
+      await storage.removeItem(key);
     } catch (t) {}
   }
 }
 
-function setToLocalStorage(key: string, value: string, lastTry = false) {
+async function setToStorage(key: string, value: string, lastTry = false) {
   try {
     const newVal = "object" == typeof value ? JSON.stringify(value) : value;
-    localStorage.setItem(key, newVal);
+    await storage.setItem(key, newVal);
   } catch (error) {
     if (lastTry) {
       console.warn("Could not set to local storage", error);
     } else {
-      localStorage.clear();
-      setToLocalStorage(key, value, true);
+      await storage.clear();
+      await setToStorage(key, value, true);
     }
   }
 }

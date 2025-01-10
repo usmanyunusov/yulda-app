@@ -35,14 +35,14 @@ export default class GuestiaStorage {
     this.schema = schema;
   }
 
-  get(key: string): any {
+  async get(key: string): Promise<any> {
     const storage = this.getStorage(key);
 
     if (storage === "none") return null;
-    return this.getValue(storage.get(key));
+    return this.getValue(await storage.get(key));
   }
 
-  set(key: string, value: any): void {
+  async set(key: string, value: any): Promise<void> {
     let newValue = value;
 
     if (typeof newValue === "boolean") {

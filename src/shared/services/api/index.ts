@@ -1,12 +1,5 @@
-import axios from "axios";
-
 import { requestService } from "#/shared/services/request";
-
-export type City = {
-  title: string;
-  address: string;
-  pin: [number, number];
-};
+import { dispetcherApi } from "#/shared/api";
 
 export const getCitiesFx = requestService.inputs.createRequestEffect({
   source: {
@@ -15,14 +8,7 @@ export const getCitiesFx = requestService.inputs.createRequestEffect({
   barriers: [requestService.inputs.authBarrier],
   handler: async (input: { query: string }, options) => {
     try {
-      const { data } = await axios.get<City[]>(
-        `https://dispetcher.yulda.localhost/api/cities?q=${input.query}`,
-        {
-          headers: options?.headers,
-        }
-      );
-
-      return data;
+      return await dispetcherApi.getCities(input, options);
     } catch (error) {
       return Promise.reject(error);
     }

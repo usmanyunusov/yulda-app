@@ -1,18 +1,20 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
-import { useBottomSheet } from "@gorhom/bottom-sheet";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { useBottomSheet, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useUnit } from "effector-react";
 
 import { SearchInput } from "#/shared/ui/forms/search-input";
 import { atoms as a } from "#/shared/lib/atoms";
-import { City } from "#/shared/services/api";
+import { type ICity } from "#/shared/api/dispetcher";
 
 import { apiModel } from "./model";
+import { ScrollView } from "react-native-gesture-handler";
+import Animated from 'react-native-reanimated'
 
 export function Component(props: {
   value?: string;
   placeholder?: string;
-  onChange?: (value: City) => void;
+  onChange?: (value: ICity) => void;
 }) {
   const { close } = useBottomSheet();
 
@@ -41,33 +43,34 @@ export function Component(props: {
   }, [place]);
 
   return (
-    <View style={[a.flex_1]}>
-      <View style={[a.w_full, a.relative, a.p_sm, a.flex_shrink]}>
-        <View style={[a.w_full, a.relative]}>
-          <SearchInput
-            ref={inputRef}
-            value={place}
-            onChangeText={setPlace}
-            placeholder={props.placeholder || "Введите адрес"}
-            onClearText={() => setPlace("")}
-          />
-        </View>
-
-        <ScrollView style={[a.flex_shrink]}>
-          {searchQuery.data &&
-            searchQuery.data.map((city, index) => (
-              <Item
-                key={`${index}_${city.title}`}
-                name={city.title}
-                regionName={city.address}
-                onPress={() => {
-                  props.onChange?.(city);
-                  close();
-                }}
-              />
-            ))}
-        </ScrollView>
+    <View style={[a.w_full, a.relative, a.flex_1, a.p_sm]}>
+      <View style={[a.w_full, a.relative]}>
+        <SearchInput
+          ref={inputRef}
+          value={place}
+          onChangeText={setPlace}
+          placeholder={props.placeholder ?? "Введите адрес"}
+          onClearText={() => setPlace("")}
+        />
       </View>
+
+      <BottomSheetScrollView
+        style={[a.flex_1]}
+        showsVerticalScrollIndicator={false}
+      >
+        {searchQuery.data &&
+          searchQuery.data.map((city, index) => (
+            <Item
+              key={`${index}_${city.title}`}
+              name={city.title}
+              regionName={city.address}
+              onPress={() => {
+                props.onChange?.(city);
+                close();
+              }}
+            />
+          ))}
+      </BottomSheetScrollView>
     </View>
   );
 }
@@ -117,15 +120,15 @@ function Item(props: {
       ]}
       onPress={props.onPress}
     >
-      <div
+      <Text
         style={{
           color: "#21201f",
           ...a.text_md,
         }}
       >
         {props.name}
-      </div>
-      <div style={{ ...a.text_sm, color: "#9e9b98" }}>{props.regionName}</div>
+      </Text>
+      <Text style={{ ...a.text_sm, color: "#9e9b98" }}>{props.regionName}</Text>
     </Pressable>
   );
 }

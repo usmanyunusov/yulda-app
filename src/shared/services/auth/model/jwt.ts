@@ -1,18 +1,12 @@
-import {
-  attach,
-  createEffect,
-  createEvent,
-  createStore,
-  sample,
-} from "effector";
+import { createEffect, createEvent, createStore, sample } from "effector";
 
-import { AuthClient } from "#/shared/lib/oauth-client";
+import { type AuthClient } from "#/shared/lib/oauth-client";
 
 const getJwtFromGuestiaFx = createEffect((guesta: AuthClient) =>
   guesta.getJWT()
 );
 
-const jwtChanged = createEvent<string | null>();
+const jwtChanged = createEvent<string | null>('jwtChanged');
 const $jwt = createStore<string | null>(null);
 
 sample({
@@ -22,6 +16,9 @@ sample({
 });
 
 export const jwtModel = {
+  inputs: {
+    jwtChanged
+  },
   outputs: {
     $jwt,
   },

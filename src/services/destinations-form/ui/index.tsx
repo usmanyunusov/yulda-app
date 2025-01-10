@@ -1,18 +1,27 @@
 import { BottomSheetView, useBottomSheet } from "@gorhom/bottom-sheet";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useRoute } from "#/services/search-order";
 import { useModalControls } from "#/shared/services/modals";
 import { atoms as a } from "#/shared/lib/atoms";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
 import { TimesLarge_Stroke2_Corner0_Rounded as X } from "#/shared/ui/icons/times";
 import { useTheme } from "#/shared/hooks";
 import { web } from "#/shared/lib/platform";
+import { useModel } from "#/shared/lib/composer";
+import { orderSearchService } from "#/services/order/order-search";
 
 export function Component() {
   const t = useTheme();
 
-  const { destinations, setDestinations } = useRoute();
+  const { stores, actions } = useModel({
+    departure: orderSearchService.outputs.$departure,
+    destinations: orderSearchService.outputs.$destinations,
+    startAt: orderSearchService.outputs.$startAt,
+    places: orderSearchService.outputs.$places,
+    setDeparture: orderSearchService.inputs.setDeparture,
+    setDestinations: orderSearchService.inputs.setDestinations,
+    setStartAt: orderSearchService.inputs.setStartAt,
+  });
   const { openModal } = useModalControls();
   const { close } = useBottomSheet();
 
@@ -22,7 +31,7 @@ export function Component() {
         <Text style={[styles.title, a.py_sm]}>Остановки</Text>
       </View>
       <View style={[a.gap_sm]}>
-        {destinations.map((city, index) => (
+        {stores.destinations.map((city, index) => (
           <Pressable
             key={city.title}
             style={[
@@ -39,10 +48,10 @@ export function Component() {
                 name: "suggest-modal",
                 value: city.title,
                 onChange: (city) => {
-                  setDestinations((state) => {
-                    state[index] = city;
-                    return [...state];
-                  });
+                  const value = stores.destinations;
+                  value[index] = city;
+
+                  actions.setDestinations([...value]);
                 },
               });
             }}
@@ -76,12 +85,12 @@ export function Component() {
               color="secondary"
               style={[a.ml_sm]}
               onPress={() => {
-                setDestinations((state) => {
-                  state.splice(index, 1);
-                  return [...state];
-                });
+                const value = stores.destinations;
+                value.splice(index, 1);
 
-                if (destinations.length === 0) {
+                actions.setDestinations([...value]);
+
+                if (stores.destinations.length === 0) {
                   close();
                 }
               }}
@@ -127,9 +136,7 @@ export function Component() {
             openModal({
               name: "suggest-modal",
               onChange: (city) => {
-                setDestinations((state) => {
-                  return [city, ...state];
-                });
+                actions.setDestinations([city, ...stores.destinations]);
               },
             });
           }}

@@ -1,15 +1,24 @@
 {
   "name": "@yulda/app",
-  "version": "1.0.0",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.9.0",
   "scripts": {
-    "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "prebuild": "expo prebuild --clean",
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
     "clean-cache": "rm -rf node_modules/.cache/babel-loader/*",
-    "build:web": "expo export -p web"
+    "build-web": "expo export:web",
+    "build-ios": "pnpm use-build-number-with-bump eas build -p ios",
+    "build-android": "pnpm use-build-number-with-bump eas build -p android",
+    "build": "pnpm use-build-number-with-bump eas build",
+    "typecheck": "tsc --project ./tsconfig.check.json"
   },
   "dependencies": {
     "@date-fns/utc": "^2.1.0",
@@ -17,6 +26,7 @@
     "@farfetched/core": "^0.13.0",
     "@gorhom/bottom-sheet": "^5.0.6",
     "@mgcrea/react-native-dnd": "^2.5.1",
+    "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
     "@tanstack/react-query": "^5.62.8",
@@ -28,9 +38,16 @@
     "axios": "^1.7.9",
     "date-fns": "^4.1.0",
     "effector": "^23.2.3",
+    "effector-forms": "2.0.0-next.1",
     "effector-react": "^23.3.0",
     "eventemitter3": "^5.0.1",
-    "expo": "~52.0.19",
+    "expo": "~52.0.23",
+    "expo-application": "~6.0.1",
+    "expo-font": "~13.0.2",
+    "expo-linking": "~7.0.3",
+    "expo-screen-orientation": "~8.0.2",
+    "expo-splash-screen": "~0.29.18",
+    "expo-system-ui": "^4.0.6",
     "expo-web-browser": "~14.0.1",
     "geojson": "^0.5.0",
     "maplibre-gl": "^4.7.1",
@@ -44,7 +61,9 @@
     "react-native-mmkv": "^2.12.2",
     "react-native-reanimated": "^3.16.3",
     "react-native-safe-area-context": "4.14.1",
+    "react-native-screens": "~4.4.0",
     "react-native-svg": "^15.10.1",
+    "react-native-url-polyfill": "^2.0.0",
     "react-native-web": "~0.19.13",
     "react-native-web-webview": "^1.0.2",
     "react-native-webview": "^13.12.5",
@@ -53,12 +72,13 @@
   "devDependencies": {
     "@babel/core": "^7.26.0",
     "@babel/runtime": "^7.26.0",
+    "@pmmmwh/react-refresh-webpack-plugin": "^0.5.15",
     "@react-native/typescript-config": "^0.76.5",
     "@types/node": "^20.14.3",
     "@types/react": "^18",
     "@types/react-dom": "^18.3.5",
+    "babel-plugin-module-resolver": "^5.0.2",
     "babel-preset-expo": "^12.0.4",
     "typescript": "~5.7.2"
-  },
-  "private": true
+  }
 }

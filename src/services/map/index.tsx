@@ -7,8 +7,11 @@ import { featureCollection, lineString } from "@turf/helpers";
 import { bbox } from "@turf/bbox";
 import axios from "axios";
 
-import { useRoute } from "#/services/search-order";
+import { orderSearchService } from "#/services/order/order-search";
+
 import { coordinatesDecode } from "#/shared/lib/decoder";
+import { useModel } from "#/shared/lib/composer";
+
 import { MapView } from "./components/MapView";
 import { Camera, CameraRef } from "./components/Camera";
 import { MarkerView } from "./components/MarkerView";
@@ -19,14 +22,15 @@ export function MapContainer() {
   const camera = useRef<CameraRef | null>(null);
   const map = useRef<Map | null>(null);
 
-  const {
-    setDeparture,
-    departure,
-    destinations,
-    places,
-    collections,
-    setCollections,
-  } = useRoute();
+  const { actions, stores } = useModel({
+    departure: orderSearchService.outputs.$departure,
+    destinations: orderSearchService.outputs.$destinations,
+    places: orderSearchService.outputs.$places,
+    setDeparture: orderSearchService.inputs.setDeparture,
+    setDestinations: orderSearchService.inputs.setDestinations,
+    collections: orderSearchService.outputs.$collections,
+    setCollections: orderSearchService.inputs.setCollections,
+  });
 
   useEffect(() => {
     if ("geolocation" in navigator) {
@@ -39,30 +43,36 @@ export function MapContainer() {
           )},${pin[0].toFixed(6)}`
         );
 
-        setDeparture({ ...data, pin });
+        actions.setDeparture({ ...data, pin });
       });
     }
-  }, [setDeparture]);
+  }, [actions.setDeparture]);
 
   useEffect(() => {
-    if (camera.current && departure && destinations.length === 0) {
+    if (
+      camera.current &&
+      stores.departure &&
+      stores.destinations.length === 0
+    ) {
       camera.current.setCamera({
-        centerCoordinate: departure.pin,
+        centerCoordinate: stores.departure.pin,
         zoomLevel: 14.9,
         animationMode: "flyTo",
       });
     }
-  }, [departure, destinations]);
+  }, [stores.departure, stores.destinations]);
 
   useEffect(() => {
-    if (places.length > 0) {
-      setCollections(null);
+    if (stores.places.length > 0) {
+      actions.setCollections(null);
 
-      if (places.slice(1).length > 0) {
-        const points = places.map((p) => p.pin.join(",")).join(";");
+      if (stores.places.slice(1).length > 0) {
+        const points = stores.places.map((p) => p.pin.join(",")).join(";");
 
         axios
-          .get(`http://localhost:8082/api/directions?q=${points}`)
+          .get(
+            `https://dispatcher.yulda.localhost/api/v1/directions?q=${points}`
+          )
           .then(({ data }) => {
             if (data?.trips && data?.trips.length > 0) {
               const lines = [...data.trips].map((route: any, index: any) => {
@@ -80,7 +90,7 @@ export function MapContainer() {
               });
 
               const collections = featureCollection(lines);
-              setCollections(collections);
+              actions.setCollections(collections);
 
               const viewbox = bbox(collections) as [
                 number,
@@ -99,7 +109,7 @@ export function MapContainer() {
           });
       }
     }
-  }, [places]);
+  }, [stores.places]);
 
   return (
     <MapView
@@ -118,7 +128,7 @@ export function MapContainer() {
         }}
       />
 
-      {places.map((p, index, arr) => (
+      {stores.places.map((p, index, arr) => (
         <MarkerView key={p.address} coordinate={p.pin}>
           <View
             style={[
@@ -135,58 +145,60 @@ export function MapContainer() {
         </MarkerView>
       ))}
 
-      {collections && (
+      {stores.collections && (
         <Source
           id="line-source"
-          source={{ type: "geojson", data: collections }}
+          source={{ type: "geojson", data: stores.collections }}
         >
-          {collections.features.map((_: any, index: number, arr: any[]) => (
-            <Fragment key={index}>
-              <LineLayer
-                id={`line-layer1-${index}`}
-                type="line"
-                source="line-source"
-                filter={["==", ["get", "routeId"], "route_" + index]}
-                layout={{
-                  "line-join": "round",
-                  "line-cap": "round",
-                }}
-                paint={{
-                  "line-color": index !== arr.length - 1 ? "#444" : "#b8c1cc",
-                  "line-width": index !== arr.length - 1 ? 4 : 10,
-                }}
-              />
-              <LineLayer
-                id={`line-layer2-${index}`}
-                type="line"
-                source="line-source"
-                filter={["==", ["get", "routeId"], "route_" + index]}
-                layout={{
-                  "line-join": "round",
-                  "line-cap": "round",
-                }}
-                paint={{
-                  "line-color": index !== arr.length - 1 ? "#444" : "#fff",
-                  "line-width": index !== arr.length - 1 ? 4 : 8,
-                }}
-              />
+          {stores.collections.features.map(
+            (_: any, index: number, arr: any[]) => (
+              <Fragment key={index}>
+                <LineLayer
+                  id={`line-layer1-${index}`}
+                  type="line"
+                  source="line-source"
+                  filter={["==", ["get", "routeId"], "route_" + index]}
+                  layout={{
+                    "line-join": "round",
+                    "line-cap": "round",
+                  }}
+                  paint={{
+                    "line-color": index !== arr.length - 1 ? "#444" : "#b8c1cc",
+                    "line-width": index !== arr.length - 1 ? 4 : 10,
+                  }}
+                />
+                <LineLayer
+                  id={`line-layer2-${index}`}
+                  type="line"
+                  source="line-source"
+                  filter={["==", ["get", "routeId"], "route_" + index]}
+                  layout={{
+                    "line-join": "round",
+                    "line-cap": "round",
+                  }}
+                  paint={{
+                    "line-color": index !== arr.length - 1 ? "#444" : "#fff",
+                    "line-width": index !== arr.length - 1 ? 4 : 8,
+                  }}
+                />
 
-              <LineLayer
-                id={`line-layer3-${index}`}
-                type="line"
-                source="line-source"
-                filter={["==", ["get", "routeId"], "route_" + index]}
-                layout={{
-                  "line-join": "round",
-                  "line-cap": "round",
-                }}
-                paint={{
-                  "line-color": index === arr.length - 1 ? "#13c371" : "#999",
-                  "line-width": index === arr.length - 1 ? 4 : 2,
-                }}
-              />
-            </Fragment>
-          ))}
+                <LineLayer
+                  id={`line-layer3-${index}`}
+                  type="line"
+                  source="line-source"
+                  filter={["==", ["get", "routeId"], "route_" + index]}
+                  layout={{
+                    "line-join": "round",
+                    "line-cap": "round",
+                  }}
+                  paint={{
+                    "line-color": index === arr.length - 1 ? "#13c371" : "#999",
+                    "line-width": index === arr.length - 1 ? 4 : 2,
+                  }}
+                />
+              </Fragment>
+            )
+          )}
         </Source>
       )}
     </MapView>

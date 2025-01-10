@@ -5,12 +5,13 @@ export type CommonNavigatorParams = {
 };
 
 export type AllNavigatorParams = CommonNavigatorParams & {
-  HomeTab: undefined;
   Home: undefined;
+  Search: undefined;
 };
 
 export type FlatNavigatorParams = CommonNavigatorParams & {
   Home: undefined;
+  Search: undefined;
 };
 
 export type State =

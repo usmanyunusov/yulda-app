@@ -48,11 +48,8 @@ export function getModelMeta(path: string) {
   return null;
 }
 
-const hasLogger = Boolean(localStorage.getItem("composer_debug"));
 function log(messages: string | string[]) {
-  if (hasLogger) {
-    console.log(...["%c composer ", "background:#ffdd2d;"].concat(messages));
-  }
+  console.log(...["%c composer ", "background:#ffdd2d;"].concat(messages));
 }
 
 export const registeredModels = {

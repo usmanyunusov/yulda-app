@@ -1,6 +1,6 @@
-import { useNonReactiveCallback } from "#/shared/hooks";
-import { City } from "#/state/queries/cities";
 import React from "react";
+import { ICity } from "#/shared/api/dispetcher";
+import { useNonReactiveCallback } from "#/shared/hooks";
 
 export interface OrderModal {
   name: "order-modal";
@@ -14,7 +14,7 @@ export interface SuggestModal {
   name: "suggest-modal";
   value?: string;
   placeholder?: string;
-  onChange?: (value: City) => void;
+  onChange?: (value: ICity) => void;
 }
 
 export interface CreateOrderModal {
@@ -36,6 +36,10 @@ export interface OrderListModal {
   value: number[][];
 }
 
+export interface MenuModal {
+  name: "menu-modal";
+}
+
 export type Modal =
   | OrderModal
   | SuggestModal
@@ -43,6 +47,7 @@ export type Modal =
   | DestinationsFormModal
   | DatePickerModal
   | OrderListModal
+  | MenuModal
   | EmptyModal;
 
 const ModalContext = React.createContext<{
@@ -63,7 +68,7 @@ const ModalControlContext = React.createContext<{
   closeAllModals: () => false,
 });
 
-export const DEFAULT_SNAPPOINTS = ["90%"];
+export const DEFAULT_SNAPPOINTS = ["100%"];
 
 export function Provider({ children }: React.PropsWithChildren<{}>) {
   const [activeModals, setActiveModals] = React.useState<Modal[]>([]);

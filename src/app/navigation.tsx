@@ -5,6 +5,7 @@ import {
 } from "@react-navigation/native";
 
 import { HomeScreen } from "#/screens/home";
+import { SearchScreen } from "#/screens/search";
 
 import {
   AllNavigatorParams,
@@ -40,6 +41,15 @@ const FlatNavigator = () => {
         options={{
           title: title("Главная"),
           requireAuth: true,
+        }}
+      />
+      <Flat.Screen
+        name="Search"
+        getComponent={() => SearchScreen}
+        options={{
+          title: title("Поиск"),
+          requireAuth: true,
+          freezeOnBlur: false,
         }}
       />
     </Flat.Navigator>

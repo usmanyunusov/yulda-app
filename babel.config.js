@@ -10,6 +10,18 @@ module.exports = function (api) {
         },
       ],
     ],
-    plugins: ["react-native-reanimated/plugin", "effector/babel-plugin"],
+    plugins: [
+      [
+        "module-resolver",
+        {
+          alias: {
+            "#": "./src",
+            "@": "./",
+          },
+        },
+      ],
+      "react-native-reanimated/plugin",
+      "effector/babel-plugin",
+    ],
   };
 };

@@ -3,12 +3,13 @@ import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomSheet from "@gorhom/bottom-sheet";
 
-import * as SearchOrderModal from "#/services/search-order";
 import * as SuggestModal from "#/services/address-suggest";
-import * as CreateOrderModal from "#/services/create-order";
 import * as DestinationsFormModal from "#/services/destinations-form";
 import * as DatePickerModal from "#/services/date-picker";
-import * as OrderListModal from "#/services/order-list";
+import { menuService } from "#/services/menu";
+import { orderListService } from "#/services/order/order-list";
+import { orderCreateService } from "#/services/order/order-create";
+import { orderSearchService } from "#/services/order/order-search";
 
 import {
   DEFAULT_SNAPPOINTS,
@@ -19,22 +20,20 @@ import {
 
 import { createCustomBackdrop } from "#/shared/lib/bottom-sheet-custom-backdrop";
 
+const { MenuModal } = menuService.containers;
+const { OrderListModal } = orderListService.containers;
+const { OrderCreateModal } = orderCreateService.containers;
+const { OrderSearchModal } = orderSearchService.containers;
+
 export function ModalsContainer() {
   const { activeModals } = useModals();
-  const activeModal = activeModals[activeModals.length - 1];
-  const Container = activeModal ? Fragment : Fragment;
-
-  return (
-    <Container>
-      {activeModals.map((modal) => (
-        <Item key={modal.name} {...modal} />
-      ))}
-    </Container>
-  );
+  return activeModals.map((modal) => <Item key={modal.name} {...modal} />);
 }
 
 function Item(props: Modal) {
   const sheetRef = useRef<BottomSheet>(null);
+
+  const { isModalActive, activeModals } = useModals();
   const { closeModal } = useModalControls();
 
   let snapPoints: (string | number)[] = DEFAULT_SNAPPOINTS;
@@ -42,23 +41,26 @@ function Item(props: Modal) {
   let element;
   if (props.name === "order-modal") {
     snapPoints = [288, ...DEFAULT_SNAPPOINTS];
-    element = () => <SearchOrderModal.Component />;
+    element = <OrderSearchModal.Component />;
   } else if (props.name === "suggest-modal") {
     dynamicSizing = false;
-    element = () => <SuggestModal.Component {...props} />;
+    element = <SuggestModal.Component {...props} />;
   } else if (props.name === "create-order-modal") {
     snapPoints = [];
-    element = () => <CreateOrderModal.Component />;
+    element = <OrderCreateModal.Component />;
   } else if (props.name === "destinations-form-modal") {
     snapPoints = [];
-    element = () => <DestinationsFormModal.Component />;
+    element = <DestinationsFormModal.Component />;
   } else if (props.name === "date-picker-modal") {
     snapPoints = [];
-    element = () => <DatePickerModal.Component {...props} />;
+    element = <DatePickerModal.Component {...props} />;
   } else if (props.name === "order-list-modal") {
     dynamicSizing = false;
-    snapPoints = ["fullscreen"];
-    element = () => <OrderListModal.Component {...props} />;
+    snapPoints = ["100%"];
+    element = <OrderListModal.Component {...props} />;
+  } else if (props.name === "menu-modal") {
+    snapPoints = ["100%"];
+    element = <MenuModal.Component {...props} />;
   } else {
     return null;
   }
@@ -66,28 +68,34 @@ function Item(props: Modal) {
   if (snapPoints[0] === "fullscreen") {
     return (
       <SafeAreaView style={[styles.fullscreenContainer]}>
-        {element()}
+        {element}
       </SafeAreaView>
     );
   }
 
+  const Container = activeModals ? Fragment : Fragment;
+
   return (
-    <BottomSheet
-      ref={sheetRef}
-      snapPoints={snapPoints}
-      enablePanDownToClose
-      android_keyboardInputMode="adjustResize"
-      keyboardBlurBehavior="restore"
-      enableDynamicSizing={dynamicSizing}
-      backdropComponent={createCustomBackdrop(() => sheetRef.current?.close())}
-      handleIndicatorStyle={{ backgroundColor: "#fff" }}
-      handleStyle={[styles.handle]}
-      backgroundStyle={[styles.background]}
-      containerHeight={0}
-      onClose={closeModal}
-    >
-      {element()}
-    </BottomSheet>
+    <Container>
+      <BottomSheet
+        ref={sheetRef}
+        snapPoints={snapPoints}
+        enablePanDownToClose
+        index={isModalActive ? 0 : -1}
+        android_keyboardInputMode="adjustResize"
+        keyboardBlurBehavior="restore"
+        enableDynamicSizing={dynamicSizing}
+        backdropComponent={createCustomBackdrop(() =>
+          sheetRef.current?.close()
+        )}
+        handleIndicatorStyle={styles.indicator}
+        handleStyle={[styles.handle]}
+        backgroundStyle={[styles.background]}
+        onClose={closeModal}
+      >
+        {element}
+      </BottomSheet>
+    </Container>
   );
 }
 
@@ -95,6 +103,9 @@ const styles = StyleSheet.create({
   handle: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+  },
+  indicator: {
+    backgroundColor: "#fff",
   },
   background: {
     borderWidth: 1,

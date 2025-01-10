@@ -2,26 +2,32 @@ import { createEvent, sample } from "effector";
 
 import { requestService } from "#/shared/services/request";
 
-import { userModel } from "./user";
+import { guestiaModel } from "./guestia";
 import { jwtModel } from "./jwt";
 import { authorizeModel } from "./authorize";
 import { loginModel } from "./login";
 import { logoutModel } from "./logout";
+import { userModel } from "./user";
 
 const start = createEvent();
 
-userModel.inputs.createGuestiaSubscription(
+guestiaModel.inputs.createGuestiaSubscription(
   "jwt_changed",
   jwtModel.internals.jwtChanged
 );
 
+guestiaModel.inputs.createGuestiaSubscription(
+  "user_info_changed",
+  userModel.internals.userChanged
+);
+
 sample({
   clock: start,
-  target: userModel.internals.createAuthClientFx,
+  target: guestiaModel.internals.createAuthClientFx,
 });
 
 sample({
-  clock: userModel.outputs.guestiaInited,
+  clock: guestiaModel.outputs.guestiaInited,
   target: jwtModel.internals.getJwtFromGuestiaFx,
 });
 
@@ -31,20 +37,29 @@ sample({
 });
 
 sample({
-  clock: userModel.outputs.guestiaInited,
+  clock: guestiaModel.outputs.guestiaInited,
   target: authorizeModel.internals.authorizeFx,
+});
+
+sample({
+  clock: [
+    loginModel.outputs.loggedIn,
+    authorizeModel.internals.authorizeFx.done,
+  ],
+  target: userModel.internals.fetchUserDataFx,
 });
 
 export const apiModel = {
   inputs: {
     start,
-    ...userModel.inputs,
+    ...guestiaModel.inputs,
     ...authorizeModel.inputs,
     ...loginModel.inputs,
     ...logoutModel.inputs,
   },
   outputs: {
     ...userModel.outputs,
+    ...guestiaModel.outputs,
     ...authorizeModel.outputs,
     ...loginModel.outputs,
     ...logoutModel.outputs,

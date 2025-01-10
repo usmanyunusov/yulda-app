@@ -1,4 +1,8 @@
-export type StorageType = "localStorage" | "cookie" | "none" | undefined;
+export type StorageType =
+  | "localStorage"
+  | "cookie"
+  | "none"
+  | undefined;
 
 export interface CookieSchema {
   storageProvider?: "cookie";
@@ -34,22 +38,8 @@ export interface RequiredParams {
 export declare type Params = RequiredParams & OptionalParams;
 
 export interface UserInfo {
-  details: {
-    auid: string[];
-    email: string[];
-    photos: {
-      max: string | null;
-      medium: string | null;
-      small: string | null;
-    };
-  };
-  first_name: string;
-  id: string;
-  last_ip_address: string;
-  last_login_at: string;
-  last_login_method: string;
-  last_name: string;
   name: string;
+  email?: string;
 }
 export interface User {
   email: string;

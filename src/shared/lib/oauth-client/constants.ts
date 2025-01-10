@@ -1,9 +1,8 @@
+import { env } from "#/shared/config/env";
 import { OptionalParams } from "./types";
 
-// const HOST = "https://auth.yulda.ru";
-const HOST = "https://auth.yulda.localhost";
-// const AUTH_HOST = "https://auth.yulda.ru";
-const AUTH_HOST = "https://auth.yulda.localhost";
+const HOST = env.DISPETCHER_API_URL;
+const AUTH_HOST = env.DISPETCHER_API_URL;
 const API_VERSION = 1;
 
 export const DEFAULT_PARAMS: OptionalParams = {

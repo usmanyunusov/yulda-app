@@ -48,12 +48,15 @@ export class ApiClient {
     return this.host + this.versionPrefix + url;
   }
 
-  getJWT(): string | null {
-    return this.JWT ? this.JWT.get() : null;
+  getJWT() {
+    return new Promise<string | null>(async (resolve) => {
+      const jwt = this.JWT ? await this.JWT.get() : null;
+      resolve(jwt);
+    });
   }
 
   send<T>(method: string, endpoint: string, options: any = {}): Promise<T> {
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       const url = this.getApiUrl(endpoint);
       const xhr = new XMLHttpRequest();
 
@@ -69,7 +72,7 @@ export class ApiClient {
 
       xhr.withCredentials = true;
 
-      const jwt = this.getJWT();
+      const jwt = await this.getJWT();
       if (jwt) {
         xhr.setRequestHeader("Authorization", `Bearer ${jwt}`);
       }
@@ -105,7 +108,7 @@ export class ApiClient {
       ...options.headers,
     });
 
-    const jwt = this.getJWT();
+    const jwt = await this.getJWT();
     if (jwt) {
       headers.append("Authorization", `Bearer ${jwt}`);
     }

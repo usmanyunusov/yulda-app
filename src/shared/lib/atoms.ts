@@ -235,6 +235,9 @@ export const atoms = {
   text_right: {
     textAlign: "right",
   },
+  text_top: {
+    textAlignVertical: "top",
+  },
   text_2xs: {
     fontSize: tokens.fontSize._2xs,
     letterSpacing: tokens.TRACKING,

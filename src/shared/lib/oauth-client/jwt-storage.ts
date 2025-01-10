@@ -1,9 +1,8 @@
-import { EventEmitter } from "./event-emitter";
+import EventEmitter from "./event-emitter";
 import GuestiaStorage from "./guestia-storage";
-import GusetiaStorage from "./guestia-storage";
 
 export default class JWTStorage extends EventEmitter {
-  storage: GusetiaStorage;
+  storage: GuestiaStorage;
   state: string | null;
 
   constructor() {
@@ -14,10 +13,16 @@ export default class JWTStorage extends EventEmitter {
         defaultValue: null,
       },
     });
-    this.state = this.storage.get("jwt") || null;
+    this.storage.get("jwt").then((jwt) => {
+      this.state = jwt || null;
+    });
+
+    this.state = null;
   }
 
-  get(): string | null {
+  async get(): Promise<string | null> {
+    this.state = (await this.storage.get("jwt")) || null;
+
     return this.state;
   }
 

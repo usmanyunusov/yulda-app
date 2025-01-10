@@ -1,15 +1,13 @@
-import { attach, createEvent, sample } from 'effector';
+import { attach, createEvent, sample } from "effector";
 
-import { authorizeModel } from './authorize';
-import { userModel } from './user';
-
-const { resetAuthStatus } = authorizeModel.inputs;
+import { authorizeModel } from "./authorize";
+import { guestiaModel } from "./guestia";
 
 const logoutFx = attach({
-  source: userModel.outputs.$guestia,
+  source: guestiaModel.outputs.$guestia,
   effect: (guestia) => {
     if (!guestia) {
-      throw new Error('Guestia method called before initialization');
+      throw new Error("Guestia method called before initialization");
     }
 
     return guestia.logout();
@@ -20,7 +18,10 @@ const logout = createEvent();
 const loggedOut = createEvent();
 
 sample({ clock: logout, target: logoutFx });
-sample({ clock: logoutFx.done, target: [loggedOut, resetAuthStatus] });
+sample({
+  clock: logoutFx.done,
+  target: [loggedOut, authorizeModel.inputs.resetAuthStatus],
+});
 
 export const logoutModel = {
   inputs: {

@@ -1,16 +1,17 @@
 import { ApiClient } from "./api-client";
 import { OAuth } from "./auth";
 import { DEFAULT_PARAMS } from "./constants";
-import { EventEmitter } from "./event-emitter";
+import EventEmitter from "./event-emitter";
 import JWTStorage from "./jwt-storage";
 import {
   AvailableLoginMethods,
   OptionalParams,
   Params,
   RequiredParams,
+  UserInfo,
 } from "./types";
 
-export type { AvailableLoginMethods };
+export type { AvailableLoginMethods, UserInfo };
 export class AuthClient extends EventEmitter {
   params: Params;
   apiClient: ApiClient;
@@ -63,7 +64,7 @@ export class AuthClient extends EventEmitter {
   }
 
   login(method: AvailableLoginMethods) {
-    return new Promise((resolve, reject) => {
+    return new Promise<{ jwt: string | null }>((resolve, reject) => {
       this.oauth
         .login(method)
         .then(({ jwt }) => {
@@ -73,9 +74,15 @@ export class AuthClient extends EventEmitter {
     });
   }
 
+  fetchUserData() {
+    return this.oauth.fetchUserData();
+  }
+
   reset() {}
 
-  logout() {}
+  logout() {
+    return this.oauth.logout();
+  }
 
   getJWT() {
     return this.JWT.get();
@@ -86,16 +93,23 @@ export class AuthClient extends EventEmitter {
   }
 
   afterLogin(jwt: string) {
-    return new Promise(() => {
+    return new Promise<void>((resolve) => {
       this.JWT.set(jwt);
+      resolve();
     });
   }
 
   async initEvents() {
-    this.JWT.on("set", (jwt: string) => this.emit("jwt_changed", jwt));
+    this.JWT.on("set", (jwt: string) => {
+      this.emit("jwt_changed", jwt);
+    });
     this.JWT.on("remove", () => this.emit("jwt_changed", null));
 
-    const jwt = this.getJWT();
+    this.oauth.on("user_data_changed", (userInfo: UserInfo) => {
+      this.emit("user_info_changed", userInfo);
+    });
+
+    const jwt = await this.getJWT();
     this.emit("jwt_changed", jwt);
   }
 }

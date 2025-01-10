@@ -1,15 +1,9 @@
 import { ApiClient } from "../api-client";
-import { EventEmitter } from "../event-emitter";
-import {
-  AvailableLoginMethods,
-  Schema,
-  SearchParams,
-  StorageType,
-  UserInfo,
-} from "../types";
-import type JWTStorage from "../jwt-storage";
+import { AvailableLoginMethods, Schema, StorageType, UserInfo } from "../types";
+import JWTStorage from "../jwt-storage";
 import GuestiaStorage from "../guestia-storage";
 import LoginWindow from "./login-window";
+import EventEmitter from "../event-emitter";
 
 interface AuthParams {
   authHost: string;
@@ -60,9 +54,13 @@ export class OAuth extends EventEmitter {
     return this.fetchJWT();
   }
 
-  getUserId(): string | null {
-    const value = this.JWT.get()?.split(".")[1];
-    return value ? JSON.parse(atob(value)).sub : null;
+  getUserId() {
+    return new Promise<string | null>(async (resolve) => {
+      const jwt = await this.JWT.get();
+      const value = jwt ? jwt.split(".")[1] : null;
+
+      resolve(value ? JSON.parse(atob(value)).sub : null);
+    });
   }
 
   login(method: AvailableLoginMethods) {
@@ -79,10 +77,9 @@ export class OAuth extends EventEmitter {
 
       new LoginWindow(
         loginUrl,
-        this.authHost,
+        // this.authHost,
         ({ jwt, userInfo }) => {
           this.userInfo = userInfo;
-
           resolve({ jwt, userInfo });
         },
         reject
@@ -90,9 +87,21 @@ export class OAuth extends EventEmitter {
     });
   }
 
+  logout() {
+    return new Promise((resolve, reject) => {
+      this.authClient
+        .delete(`${this.apiPrefix}/logout`, {})
+        .then(() => {
+          this.resetUser();
+          resolve("ok");
+        })
+        .catch(reject);
+    });
+  }
+
   fetchJWT() {
-    return new Promise<{ jwt: string | null }>((resolve) => {
-      const jwt = this.JWT.get();
+    return new Promise<{ jwt: string | null }>(async (resolve) => {
+      const jwt = await this.JWT.get();
 
       if (jwt) {
         resolve({ jwt });
@@ -126,13 +135,53 @@ export class OAuth extends EventEmitter {
   }
 
   getLoginUrl(method: AvailableLoginMethods) {
-    return `${this.authClient.getApiUrl(
-      `${this.authPrefix}/${method}`
-    )}?${new URLSearchParams({
-      uid: this.uid,
-      redirect_uri: window.location.href,
-      // ...params,
-    }).toString()}`;
+    try {
+      return `${this.authClient.getApiUrl(
+        `${this.authPrefix}/${method}`
+      )}?${new URLSearchParams({
+        uid: this.uid,
+        redirect_uri: "http://localhost:3000",
+        // ...params,
+      }).toString()}`;
+    } catch (err) {
+      console.error(err);
+      return "";
+    }
+  }
+
+  setUser(userInfo: UserInfo) {
+    this.userInfo = userInfo;
+    this.emit("user_data_changed", userInfo);
+  }
+
+  fetchUserData() {
+    return this.fetchUserInfo();
+  }
+
+  fetchUserInfo() {
+    return new Promise<UserInfo>(async (resolve, reject) => {
+      const hasJWT = await this.JWT.get();
+
+      if (hasJWT) {
+        this.apiClient
+          .get<{ user: UserInfo }>("/user-info", {
+            headers: ["Cache-Control", "no-cache, no-store, must-revalidate"],
+          })
+          .then((data) => {
+            this.setUser(data.user);
+            resolve(data.user);
+          })
+          .catch(reject);
+      } else {
+        reject(new Error("User is not authorized"));
+      }
+    });
+  }
+
+  resetUser() {
+    this.JWT.remove();
+    this.userInfo = null;
+    this.userSettings = {};
   }
 
   initEvents() {}

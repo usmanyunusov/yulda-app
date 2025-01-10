@@ -1,42 +1,44 @@
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import {
-  Component as SearchOrderModal,
-  useRoute,
-} from "#/services/search-order";
+
 import { DEFAULT_SNAPPOINTS, useModalControls } from "#/shared/services/modals";
 
 import { MapContainer } from "#/services/map";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
 import { atoms as a } from "#/shared/lib/atoms";
+import { orderSearchService } from "#/services/order/order-search";
+import { useModel } from "#/shared/lib/composer";
+
+const { OrderSearchModal } = orderSearchService.containers;
 
 export function HomeScreen() {
   const { openModal } = useModalControls();
-  const {
-    destinations,
-    departure,
-    setDeparture,
-    setDestinations,
-    setStartAt,
-    startAt,
-    places,
-  } = useRoute();
+  const { stores, actions } = useModel({
+    departure: orderSearchService.outputs.$departure,
+    destinations: orderSearchService.outputs.$destinations,
+    startAt: orderSearchService.outputs.$startAt,
+    places: orderSearchService.outputs.$places,
+    setDeparture: orderSearchService.inputs.setDeparture,
+    setDestinations: orderSearchService.inputs.setDestinations,
+    setStartAt: orderSearchService.inputs.setStartAt,
+  });
 
-  const notDeparture = useMemo(() => !departure, [departure]);
-  const notStartAt = useMemo(() => !startAt, [startAt]);
+  const notDeparture = useMemo(() => !stores.departure, [stores.departure]);
+  const notStartAt = useMemo(() => !stores.startAt, [stores.startAt]);
   const notDestinations = useMemo(
-    () => destinations.length === 0,
-    [destinations]
+    () => stores.destinations.length === 0,
+    [stores.destinations]
   );
 
   return (
     <View style={[styles.root]}>
       <View style={styles.map}>
-        <MapContainer />
+        {/* <MapContainer /> */}
+        <Text>asd</Text>
       </View>
       <View style={styles.order}>
         <BottomSheet
@@ -48,7 +50,7 @@ export function HomeScreen() {
           backgroundStyle={[styles.background]}
           enableDynamicSizing={false}
         >
-          <SearchOrderModal />
+          <OrderSearchModal.Component />
         </BottomSheet>
       </View>
 
@@ -63,27 +65,27 @@ export function HomeScreen() {
               openModal({
                 name: "suggest-modal",
                 placeholder: "Откуда поедете?",
-                onChange: setDeparture,
+                onChange: actions.setDeparture,
               });
             } else {
               if (notDestinations) {
                 openModal({
                   name: "suggest-modal",
                   placeholder: "Куда поедете?",
-                  onChange: (city) => setDestinations(() => [city]),
+                  onChange: (city) => actions.setDestinations([city]),
                 });
               } else {
                 if (notStartAt) {
                   openModal({
                     name: "date-picker-modal",
                     onSubmit: (value) => {
-                      setStartAt(value);
+                      actions.setStartAt(value);
                     },
                   });
                 } else {
                   openModal({
                     name: "order-list-modal",
-                    value: places.map((i) => i.pin),
+                    value: stores.places.map((i: any) => i.pin),
                   });
                 }
               }
@@ -116,8 +118,8 @@ export function HomeScreen() {
                   fontWeight: 400,
                 }}
               >
-                {startAt
-                  ? format(startAt, "dd MMMM, HH:mm", { locale: ru })
+                {stores.startAt
+                  ? format(stores.startAt, "dd MMMM, HH:mm", { locale: ru })
                   : ""}
               </ButtonText>
             )}

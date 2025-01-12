@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useModalControls } from "#/shared/services/modals";
 import { atoms as a, useTheme } from "#/shared/lib/alf";
-import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
+import { Button, ButtonIcon, ButtonText } from "#/shared/ui/util/button";
 import { TimesLarge_Stroke2_Corner0_Rounded as X } from "#/shared/ui/icons/times";
 import { web } from "#/shared/lib/platform";
 import { useModel } from "#/shared/lib/composer";

@@ -7,20 +7,22 @@ import {
   PressableProps,
   StyleProp,
   StyleSheet,
-  Text,
   TextProps,
   TextStyle,
   View,
   ViewStyle,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+
 import {
   atoms as a,
+  flatten,
   select,
   tokens,
-  flatten,
   useTheme,
 } from "#/shared/lib/alf";
 import { Props as SVGIconProps } from "#/shared/ui/icons/common";
+import { Text } from "#/shared/ui/util/typography";
 
 export type ButtonVariant = "solid" | "outline" | "ghost" | "gradient";
 export type ButtonColor =
@@ -409,37 +411,47 @@ export const Button = React.forwardRef<View, ButtonProps>(
       };
     }, [t, variant, color, size, shape, disabled]);
 
-    const { gradientColors, gradientHoverColors, gradientLocations } =
-      React.useMemo(() => {
-        const colors: string[] = [];
-        const hoverColors: string[] = [];
-        const locations: number[] = [];
-        const gradient = {
-          primary: tokens.gradients.sky,
-          secondary: tokens.gradients.sky,
-          secondary_inverted: tokens.gradients.sky,
-          negative: tokens.gradients.sky,
-          gradient_primary: tokens.gradients.primary,
-          gradient_sky: tokens.gradients.sky,
-          gradient_midnight: tokens.gradients.midnight,
-          gradient_sunrise: tokens.gradients.sunrise,
-          gradient_sunset: tokens.gradients.sunset,
-          gradient_nordic: tokens.gradients.nordic,
-          gradient_bonfire: tokens.gradients.bonfire,
-        }[color || "primary"];
+    const gradientValues = React.useMemo(() => {
+      const gradient = {
+        primary: tokens.gradients.sky,
+        secondary: tokens.gradients.sky,
+        secondary_inverted: tokens.gradients.sky,
+        negative: tokens.gradients.sky,
+        gradient_primary: tokens.gradients.primary,
+        gradient_sky: tokens.gradients.sky,
+        gradient_midnight: tokens.gradients.midnight,
+        gradient_sunrise: tokens.gradients.sunrise,
+        gradient_sunset: tokens.gradients.sunset,
+        gradient_nordic: tokens.gradients.nordic,
+        gradient_bonfire: tokens.gradients.bonfire,
+      }[color || "primary"];
 
-        if (variant === "gradient") {
-          colors.push(...gradient.values.map(([_, color]) => color));
-          hoverColors.push(...gradient.values.map((_) => gradient.hover_value));
-          locations.push(...gradient.values.map(([location, _]) => location));
+      if (variant === "gradient") {
+        if (gradient.values.length < 2) {
+          throw new Error(
+            "Gradient buttons must have at least two colors in the gradient"
+          );
         }
 
         return {
-          gradientColors: colors,
-          gradientHoverColors: hoverColors,
-          gradientLocations: locations,
+          colors: gradient.values.map(([_, color]) => color) as [
+            string,
+            string,
+            ...string[]
+          ],
+          hoverColors: gradient.values.map((_) => gradient.hover_value) as [
+            string,
+            string,
+            ...string[]
+          ],
+          locations: gradient.values.map(([location, _]) => location) as [
+            number,
+            number,
+            ...number[]
+          ],
         };
-      }, [variant, color]);
+      }
+    }, [variant, color]);
 
     const context = React.useMemo<ButtonContext>(
       () => ({
@@ -484,6 +496,28 @@ export const Button = React.forwardRef<View, ButtonProps>(
         onFocus={onFocus}
         onBlur={onBlur}
       >
+        {variant === "gradient" && gradientValues && (
+          <View
+            style={[
+              a.absolute,
+              a.inset_0,
+              a.overflow_hidden,
+              { borderRadius: flattenedBaseStyles.borderRadius },
+            ]}
+          >
+            <LinearGradient
+              colors={
+                state.hovered || state.pressed
+                  ? gradientValues.hoverColors
+                  : gradientValues.colors
+              }
+              locations={gradientValues.locations}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[a.absolute, a.inset_0]}
+            />
+          </View>
+        )}
         <Context.Provider value={context}>
           {typeof children === "function" ? children(context) : children}
         </Context.Provider>
@@ -629,16 +663,7 @@ export function ButtonText({ children, style, ...rest }: ButtonTextProps) {
   const textStyles = useSharedButtonTextStyles();
 
   return (
-    <Text
-      {...rest}
-      style={[
-        a.font_bold,
-        a.text_center,
-        textStyles,
-        { lineHeight: 15 },
-        style,
-      ]}
-    >
+    <Text {...rest} style={[a.font_bold, a.text_center, textStyles, style]}>
       {children}
     </Text>
   );

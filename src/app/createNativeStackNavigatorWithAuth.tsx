@@ -23,7 +23,7 @@ import { atoms as a } from "#/shared/lib/alf";
 import { authService } from "#/shared/services/auth";
 import { useModel } from "#/shared/lib/composer";
 import { Menu_Stroke2_Corner0_Rounded as Menu } from "#/shared/ui/icons/menu";
-import { Button, ButtonIcon } from "#/shared/ui/forms/button";
+import { Button, ButtonIcon } from "#/shared/ui/util/button";
 import { useModalControls } from "#/shared/services/modals";
 
 import { LoggedOut } from "./layouts/logged-out";

@@ -5,7 +5,7 @@ import { isNative } from "#/shared/lib/detection";
 import { atoms as a, useTheme } from "#/shared/lib/alf";
 import * as TextField from "#/shared/ui/forms/text-field";
 import { HITSLOP_10 } from "#/shared/lib/constants";
-import { Button, ButtonIcon } from "./button";
+import { Button, ButtonIcon } from "#/shared/ui/util/button";
 import { TimesLarge_Stroke2_Corner0_Rounded as X } from "#/shared/ui/icons/times";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 

@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 
 import { useModel } from "#/shared/lib/composer";
 import { authService } from "#/shared/services/auth";
-import { Button, ButtonText } from "#/shared/ui/forms/button";
+import { Button, ButtonText } from "#/shared/ui/util/button";
 
 export function LoginForm() {
   const { actions } = useModel({

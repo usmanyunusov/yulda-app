@@ -1,236 +1,355 @@
-import React, { memo, useCallback, useMemo } from "react";
-import {
-  Platform,
-  type StyleProp,
-  type TextProps,
-  type TextStyle,
-} from "react-native";
-import { useLinkProps } from "@react-navigation/native";
+import React from "react";
+import { GestureResponderEvent } from "react-native";
 import { sanitizeUrl } from "@braintree/sanitize-url";
+import { StackActions, useLinkProps } from "@react-navigation/native";
 
 import {
-  DebouncedNavigationProp,
   useNavigationDeduped,
   useOpenLink,
+  useInteractionState,
 } from "#/shared/hooks";
+import { AllNavigatorParams } from "#/shared/lib/routes/types";
 import {
   convertBskyAppUrlIfNeeded,
+  isExternalUrl,
   linkRequiresWarning,
 } from "#/shared/lib/string/url-helpers";
-import { isWeb } from "#/shared/lib/detection";
-import { useModalControls } from "#/shared/services/modals";
+import { isNative, isWeb } from "#/shared/lib/detection";
+// import { shouldClickOpenNewTab } from "#/platform/urls";
+// import { useModalControls } from "#/state/modals";
+import {
+  atoms as a,
+  flatten,
+  TextStyleProp,
+  useTheme,
+  web,
+} from "#/shared/lib/alf";
+import { Button, ButtonProps } from "#/shared/ui/util/button";
+import { Text, TextProps } from "#/shared/ui/util/typography";
 import { router } from "#/shared/lib/routes";
-import { Text } from "#/shared/lib/text/Text";
 
-const EXEMPT_PATHS = ["/robots.txt", "/security.txt", "/.well-known/"];
+/**
+ * Only available within a `Link`, since that inherits from `Button`.
+ * `InlineLink` provides no context.
+ */
+export { useButtonContext as useLinkContext } from "#/shared/ui/util/button";
 
-export const TextLink = memo(function TextLink({
-  testID,
-  // type = "md",
-  style,
-  href,
-  text,
-  numberOfLines,
-  lineHeight,
-  dataSet,
-  title,
-  onPress,
-  onBeforePress,
-  disableMismatchWarning,
-  navigationAction,
-  anchorNoUnderline,
-  ...orgProps
-}: {
+type BaseLinkProps = Pick<
+  Parameters<typeof useLinkProps<AllNavigatorParams>>[0],
+  "to"
+> & {
   testID?: string;
-  // type?: TypographyVariant;
-  style?: StyleProp<TextStyle>;
-  href: string;
-  text: string | JSX.Element | React.ReactNode;
-  numberOfLines?: number;
-  lineHeight?: number;
-  dataSet?: any;
-  title?: string;
+
+  /**
+   * The React Navigation `StackAction` to perform when the link is pressed.
+   */
+  action?: "push" | "replace" | "navigate";
+
+  /**
+   * If true, will warn the user if the link text does not match the href.
+   *
+   * Note: atm this only works for `InlineLink`s with a string child.
+   */
   disableMismatchWarning?: boolean;
-  navigationAction?: "push" | "replace" | "navigate";
-  anchorNoUnderline?: boolean;
-  onBeforePress?: () => void;
-} & TextProps) {
-  const { ...props } = useLinkProps({ to: sanitizeUrl(href) });
+
+  /**
+   * Callback for when the link is pressed. Prevent default and return `false`
+   * to exit early and prevent navigation.
+   *
+   * DO NOT use this for navigation, that's what the `to` prop is for.
+   */
+  onPress?: (e: GestureResponderEvent) => void | false;
+
+  /**
+   * Web-only attribute. Sets `download` attr on web.
+   */
+  download?: string;
+
+  /**
+   * Native-only attribute. If true, will open the share sheet on long press.
+   */
+  shareOnLongPress?: boolean;
+};
+
+export function useLink({
+  to,
+  displayText,
+  action = "push",
+  disableMismatchWarning,
+  onPress: outerOnPress,
+  shareOnLongPress,
+}: BaseLinkProps & {
+  displayText: string;
+}) {
   const navigation = useNavigationDeduped();
-  const { openModal, closeModal } = useModalControls();
+  const { href } = useLinkProps<AllNavigatorParams>({
+    to:
+      typeof to === "string" ? convertBskyAppUrlIfNeeded(sanitizeUrl(to)) : to,
+  });
+  const isExternal = isExternalUrl(href);
+  // const { openModal, closeModal } = useModalControls();
   const openLink = useOpenLink();
 
-  if (!disableMismatchWarning && typeof text !== "string") {
-    console.error("Unable to detect mismatching label");
-  }
+  const onPress = React.useCallback(
+    (e: GestureResponderEvent) => {
+      const exitEarlyIfFalse = outerOnPress?.(e);
 
-  if (anchorNoUnderline) {
-    dataSet = dataSet ?? {};
-    dataSet.noUnderline = 1;
-  }
+      if (exitEarlyIfFalse === false) return;
 
-  props.onPress = useCallback(
-    (e?: Event) => {
-      const requiresWarning =
+      const requiresWarning = Boolean(
         !disableMismatchWarning &&
-        linkRequiresWarning(href, typeof text === "string" ? text : "");
-      if (requiresWarning) {
-        e?.preventDefault?.();
-        // openModal({
-        //   name: "link-warning",
-        //   text: typeof text === "string" ? text : "",
-        //   href,
-        // });
-      }
-      if (
-        isWeb &&
-        href !== "#" &&
-        e != null &&
-        isModifiedEvent(e as React.MouseEvent)
-      ) {
-        // Let the browser handle opening in new tab etc.
-        return;
-      }
-      onBeforePress?.();
-      if (onPress) {
-        e?.preventDefault?.();
-        // @ts-ignore function signature differs by platform -prf
-        return onPress();
-      }
-      return onPressInner(
-        closeModal,
-        navigation,
-        sanitizeUrl(href),
-        navigationAction,
-        openLink,
-        e
+          displayText &&
+          isExternal &&
+          linkRequiresWarning(href, displayText)
       );
+
+      if (isWeb) {
+        e.preventDefault();
+      }
+
+      if (requiresWarning) {
+        console.warn({
+          name: "link-warning",
+          text: displayText,
+          href: href,
+        });
+      } else {
+        if (isExternal) {
+          openLink(href);
+        } else {
+          // const shouldOpenInNewTab = shouldClickOpenNewTab(e);
+
+          if (href.startsWith("http") || href.startsWith("mailto")) {
+            openLink(href);
+          } else {
+            // closeModal(); // close any active modals
+
+            if (action === "push") {
+              navigation.dispatch(StackActions.push(...router.matchPath(href)));
+            } else if (action === "replace") {
+              navigation.dispatch(
+                StackActions.replace(...router.matchPath(href))
+              );
+            } else if (action === "navigate") {
+              // @ts-ignore
+              navigation.navigate(...router.matchPath(href));
+            } else {
+              throw Error("Unsupported navigator action.");
+            }
+          }
+        }
+      }
     },
     [
-      onBeforePress,
-      onPress,
-      closeModal,
-      openModal,
-      navigation,
-      href,
-      text,
+      outerOnPress,
       disableMismatchWarning,
-      navigationAction,
+      displayText,
+      isExternal,
+      href,
+      // openModal,
       openLink,
+      // closeModal,
+      action,
+      navigation,
     ]
   );
-  const hrefAttrs = useMemo(() => {
-    // const isExternal = isExternalUrl(href);
-    const isExternal = false;
-    if (isExternal) {
-      return {
-        target: "_blank",
-        // rel: 'noopener noreferrer',
-      };
+
+  const handleLongPress = React.useCallback(() => {
+    const requiresWarning = Boolean(
+      !disableMismatchWarning &&
+        displayText &&
+        isExternal &&
+        linkRequiresWarning(href, displayText)
+    );
+
+    if (requiresWarning) {
+      console.warn({
+        name: "link-warning",
+        text: displayText,
+        href: href,
+        share: true,
+      });
+    } else {
+      // shareUrl(href);
     }
-    return {};
-  }, [href]);
+  }, [disableMismatchWarning, displayText, href, isExternal]);
+
+  const onLongPress =
+    isNative && isExternal && shareOnLongPress ? handleLongPress : undefined;
+
+  return {
+    isExternal,
+    href,
+    onPress,
+    onLongPress,
+  };
+}
+
+export type LinkProps = Omit<BaseLinkProps, "disableMismatchWarning"> &
+  Omit<ButtonProps, "onPress" | "disabled">;
+
+/**
+ * A interactive element that renders as a `<a>` tag on the web. On mobile it
+ * will translate the `href` to navigator screens and params and dispatch a
+ * navigation action.
+ *
+ * Intended to behave as a web anchor tag. For more complex routing, use a
+ * `Button`.
+ */
+export function Link({
+  children,
+  to,
+  action = "push",
+  onPress: outerOnPress,
+  download,
+  ...rest
+}: LinkProps) {
+  const { href, isExternal, onPress } = useLink({
+    to,
+    displayText: typeof children === "string" ? children : "",
+    action,
+    onPress: outerOnPress,
+  });
+
+  return (
+    <Button
+      {...rest}
+      style={[a.justify_start, flatten(rest.style)]}
+      role="link"
+      accessibilityRole="link"
+      href={href}
+      onPress={download ? undefined : onPress}
+      {...web({
+        hrefAttrs: {
+          target: download ? undefined : isExternal ? "blank" : undefined,
+          rel: isExternal ? "noopener noreferrer" : undefined,
+          download,
+        },
+        dataSet: {
+          // no underline, only `InlineLink` has underlines
+          noUnderline: "1",
+        },
+      })}
+    >
+      {children}
+    </Button>
+  );
+}
+
+export type InlineLinkProps = React.PropsWithChildren<
+  BaseLinkProps &
+    TextStyleProp &
+    Pick<TextProps, "selectable" | "numberOfLines">
+> &
+  Pick<ButtonProps, "label"> & {
+    disableUnderline?: boolean;
+    title?: TextProps["title"];
+  };
+
+export function InlineLinkText({
+  children,
+  to,
+  action = "push",
+  disableMismatchWarning,
+  style,
+  onPress: outerOnPress,
+  download,
+  selectable,
+  label,
+  shareOnLongPress,
+  disableUnderline,
+  ...rest
+}: InlineLinkProps) {
+  const t = useTheme();
+  const stringChildren = typeof children === "string";
+  const { href, isExternal, onPress, onLongPress } = useLink({
+    to,
+    displayText: stringChildren ? children : "",
+    action,
+    disableMismatchWarning,
+    onPress: outerOnPress,
+    shareOnLongPress,
+  });
+  const {
+    state: hovered,
+    onIn: onHoverIn,
+    onOut: onHoverOut,
+  } = useInteractionState();
+  const flattenedStyle = flatten(style) || {};
 
   return (
     <Text
-      testID={testID}
-      // type={type}
-      style={style}
-      numberOfLines={numberOfLines}
-      lineHeight={lineHeight}
-      dataSet={dataSet}
-      title={title}
-      // hrefAttrs={hrefAttrs}
-      {...props}
-      {...orgProps}
+      selectable={selectable}
+      accessibilityHint=""
+      accessibilityLabel={label}
+      {...rest}
+      style={[
+        { color: t.palette.primary_500 },
+        hovered &&
+          !disableUnderline && {
+            ...web({
+              outline: 0,
+              textDecorationLine: "underline",
+              textDecorationColor:
+                flattenedStyle.color ?? t.palette.primary_500,
+            }),
+          },
+        flattenedStyle,
+      ]}
+      role="link"
+      onPress={download ? undefined : onPress}
+      onLongPress={onLongPress}
+      onMouseEnter={onHoverIn}
+      onMouseLeave={onHoverOut}
+      accessibilityRole="link"
+      href={href}
+      {...web({
+        hrefAttrs: {
+          target: download ? undefined : isExternal ? "blank" : undefined,
+          rel: isExternal ? "noopener noreferrer" : undefined,
+          download,
+        },
+        dataSet: {
+          // default to no underline, apply this ourselves
+          noUnderline: "1",
+        },
+      })}
     >
-      {text}
+      {children}
     </Text>
   );
-});
-
-// NOTE
-// we can't use the onPress given by useLinkProps because it will
-// match most paths to the HomeTab routes while we actually want to
-// preserve the tab the app is currently in
-//
-// we also have some additional behaviors - closing the current modal,
-// converting bsky urls, and opening http/s links in the system browser
-//
-// this method copies from the onPress implementation but adds our
-// needed customizations
-// -prf
-function onPressInner(
-  closeModal = () => {},
-  navigation: DebouncedNavigationProp,
-  href: string,
-  navigationAction: "push" | "replace" | "navigate" = "push",
-  openLink: (href: string) => void,
-  e?: Event
-) {
-  let shouldHandle = false;
-  const isLeftClick =
-    // @ts-ignore Web only -prf
-    Platform.OS === "web" && (e.button == null || e.button === 0);
-  // @ts-ignore Web only -prf
-  const isMiddleClick = Platform.OS === "web" && e.button === 1;
-  const isMetaKey =
-    // @ts-ignore Web only -prf
-    Platform.OS === "web" && (e.metaKey || e.altKey || e.ctrlKey || e.shiftKey);
-  const newTab = isMetaKey || isMiddleClick;
-
-  if (Platform.OS !== "web" || !e) {
-    shouldHandle = e ? !e.defaultPrevented : true;
-  } else if (
-    !e.defaultPrevented && // onPress prevented default
-    (isLeftClick || isMiddleClick) && // ignore everything but left and middle clicks
-    // @ts-ignore Web only -prf
-    [undefined, null, "", "self"].includes(e.currentTarget?.target) // let browser handle "target=_blank" etc.
-  ) {
-    e.preventDefault();
-    shouldHandle = true;
-  }
-
-  if (shouldHandle) {
-    href = convertBskyAppUrlIfNeeded(href);
-    if (
-      newTab ||
-      href.startsWith("http") ||
-      href.startsWith("mailto") ||
-      EXEMPT_PATHS.some((path) => href.startsWith(path))
-    ) {
-      openLink(href);
-    } else {
-      closeModal(); // close any active modals
-
-      const [routeName, params] = router.matchPath(href);
-      if (navigationAction === "push") {
-        // @ts-ignore we're not able to type check on this one -prf
-        navigation.dispatch(StackActions.push(routeName, params));
-      } else if (navigationAction === "replace") {
-        // @ts-ignore we're not able to type check on this one -prf
-        navigation.dispatch(StackActions.replace(routeName, params));
-      } else if (navigationAction === "navigate") {
-        const state = navigation.getState();
-        // @ts-ignore we're not able to type check on this one -prf
-        navigation.navigate(routeName, params);
-      } else {
-        throw Error("Unsupported navigator action.");
-      }
-    }
-  }
 }
 
-function isModifiedEvent(e: React.MouseEvent): boolean {
-  const eventTarget = e.currentTarget as HTMLAnchorElement;
-  const target = eventTarget.getAttribute("target");
+/**
+ * Utility to create a static `onPress` handler for a `Link` that would otherwise link to a URI
+ *
+ * Example:
+ *   `<Link {...createStaticClick(e => {...})} />`
+ */
+export function createStaticClick(
+  onPressHandler: Exclude<BaseLinkProps["onPress"], undefined>
+): Pick<BaseLinkProps, "to" | "onPress"> {
+  return {
+    to: "#",
+    onPress(e: GestureResponderEvent) {
+      e.preventDefault();
+      onPressHandler(e);
+      return false;
+    },
+  };
+}
 
-  return (
-    (target && target !== "_self") ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.shiftKey ||
-    e.altKey ||
-    (e.nativeEvent && e.nativeEvent.which === 2)
+export function WebOnlyInlineLinkText({
+  children,
+  to,
+  onPress,
+  ...props
+}: InlineLinkProps) {
+  return isWeb ? (
+    <InlineLinkText {...props} to={to} onPress={onPress}>
+      {children}
+    </InlineLinkText>
+  ) : (
+    <Text {...props}>{children}</Text>
   );
 }

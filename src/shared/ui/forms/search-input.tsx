@@ -2,9 +2,8 @@ import React, { useRef } from "react";
 import { TextInput, View } from "react-native";
 
 import { isNative } from "#/shared/lib/detection";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a, useTheme } from "#/shared/lib/alf";
 import * as TextField from "#/shared/ui/forms/text-field";
-import { useTheme } from "#/shared/hooks";
 import { HITSLOP_10 } from "#/shared/lib/constants";
 import { Button, ButtonIcon } from "./button";
 import { TimesLarge_Stroke2_Corner0_Rounded as X } from "#/shared/ui/icons/times";

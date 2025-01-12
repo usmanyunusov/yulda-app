@@ -14,10 +14,10 @@ import {
   FlatNavigatorParams,
 } from "#/shared/lib/routes/types";
 import { isNative } from "#/shared/lib/detection";
-import { router } from "./routes";
 import { buildStateObject } from "#/shared/lib/routes/helpers";
 import { createNativeStackNavigatorWithAuth } from "./createNativeStackNavigatorWithAuth";
 import { yuldaTitle } from "#/shared/lib/string/headings";
+import { router } from "#/shared/lib/routes";
 
 const navigationRef = createNavigationContainerRef<AllNavigatorParams>();
 

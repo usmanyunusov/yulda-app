@@ -1,6 +1,6 @@
 import { Platform, StyleProp, StyleSheet, ViewStyle } from "react-native";
 
-import * as tokens from "#/shared/lib/tokens";
+import * as tokens from "./tokens";
 import { native, web } from "#/shared/lib/platform";
 
 export const atoms = {

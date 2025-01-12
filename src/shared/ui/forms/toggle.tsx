@@ -4,9 +4,8 @@ import Animated, { LinearTransition } from "react-native-reanimated";
 
 import { HITSLOP_10 } from "#/shared/lib/constants";
 import { TextStyleProp, ViewStyleProp } from "#/shared/lib/types";
-import { atoms as a } from "#/shared/lib/atoms";
-import { useInteractionState, useTheme } from "#/shared/hooks";
-import { flatten } from "#/shared/lib/flatten";
+import { atoms as a, flatten, useTheme } from "#/shared/lib/alf";
+import { useInteractionState } from "#/shared/hooks";
 import { native } from "#/shared/lib/platform";
 import { isNative } from "#/shared/lib/detection";
 import { CheckThick_Stroke2_Corner0_Rounded as Checkmark } from "#/shared/ui/icons/check";

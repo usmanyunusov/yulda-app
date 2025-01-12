@@ -1,4 +1,4 @@
-import { isAndroid } from "#/shared/lib/detection";
+import { isAndroid } from "../detection";
 
 export const TRACKING = isAndroid ? 0.1 : 0;
 

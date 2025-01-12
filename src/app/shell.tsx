@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { Outlet as PortalOutlet } from "#/shared/ui/portal";
 
 import { RoutesContainer, FlatNavigator } from "./navigation";

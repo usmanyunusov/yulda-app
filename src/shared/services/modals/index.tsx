@@ -31,9 +31,9 @@ export interface DatePickerModal {
   value?: Date;
 }
 
-export interface OrderListModal {
-  name: "order-list-modal";
-  value: number[][];
+export interface OrderDetailsModal {
+  name: "order-details-modal";
+  orderId: string;
 }
 
 export interface MenuModal {
@@ -46,7 +46,7 @@ export type Modal =
   | CreateOrderModal
   | DestinationsFormModal
   | DatePickerModal
-  | OrderListModal
+  | OrderDetailsModal
   | MenuModal
   | EmptyModal;
 

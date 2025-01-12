@@ -73,7 +73,7 @@ export class Storage<Scopes extends unknown[], Schema> {
  */
 export const device = new Storage<[], Device>({ id: "bsky_device" });
 
-if (typeof window !== "undefined") {
+if (__DEV__ && typeof window !== "undefined") {
   // @ts-ignore
   window.bsky_storage = {
     device,

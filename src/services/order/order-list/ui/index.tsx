@@ -1,18 +1,18 @@
 import { useEffect, useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { BottomSheetScrollView, BottomSheetView } from "@gorhom/bottom-sheet";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { atoms as a } from "#/shared/lib/atoms";
+import { orderSearchService } from "#/services/order/order-search";
+
+import { atoms as a } from "#/shared/lib/alf";
 import { getNextTwoWeeksDates } from "#/services/date-picker/lib";
 import { useModel } from "#/shared/lib/composer";
 import { dispetcherApi } from "#/shared/api";
-import { OrderListModal } from "#/shared/services/modals";
+import { useModalControls } from "#/shared/services/modals";
 import { UserAvatar } from "#/shared/ui/util/user-avatar";
 
 import { apiModel } from "../model";
-import { orderSearchService } from "../../order-search";
 
-export function Component(props: OrderListModal) {
+export function Component(props: { value: number[][] }) {
   const { actions, stores } = useModel({
     mounted: apiModel.inputs.start,
     orders: apiModel.outputs.$orders,
@@ -81,7 +81,7 @@ export function Component(props: OrderListModal) {
             Пятница, 17 ноября
           </Text>
         </View>
-        <BottomSheetScrollView
+        <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={{
@@ -129,25 +129,32 @@ export function Component(props: OrderListModal) {
               </View>
             ))}
           </View>
-        </BottomSheetScrollView>
+        </ScrollView>
       </View>
-      <BottomSheetScrollView
-        style={[a.flex_shrink]}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={[a.flex_shrink]} showsVerticalScrollIndicator={false}>
         <View style={[a.gap_3xs, a.flex_shrink]}>
           {stores.orders?.list.map((order) => (
             <OrderCard {...order} key={order.id} />
           ))}
         </View>
-      </BottomSheetScrollView>
+      </ScrollView>
     </View>
   );
 }
 
 function OrderCard(props: dispetcherApi.IOrderItem) {
+  const { openModal } = useModalControls();
+
   return (
-    <View style={[styles.card_root]}>
+    <Pressable
+      style={[styles.card_root]}
+      onPress={() => {
+        openModal({
+          name: "order-details-modal",
+          orderId: props.id,
+        });
+      }}
+    >
       <View style={[a.flex_row, a.p_lg, a.gap_lg]}>
         <View style={styles.card_top_left}>
           <Text style={styles.card_date}>
@@ -189,7 +196,7 @@ function OrderCard(props: dispetcherApi.IOrderItem) {
           <Text>{props.author.first_name}</Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -6,9 +6,7 @@ export const orderListService = registerService({
   importMetaUrl: "/src/services/order/order-list/index.ts",
   api: {
     containers: {
-      OrderListModal: {
-        Component,
-      },
+      OrderListContainer: Component,
     },
   },
 });

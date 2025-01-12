@@ -21,6 +21,7 @@
     "typecheck": "tsc --project ./tsconfig.check.json"
   },
   "dependencies": {
+    "@braintree/sanitize-url": "^7.1.1",
     "@date-fns/utc": "^2.1.0",
     "@expo/webpack-config": "^19.0.1",
     "@farfetched/core": "^0.13.0",
@@ -40,6 +41,7 @@
     "effector": "^23.2.3",
     "effector-forms": "2.0.0-next.1",
     "effector-react": "^23.3.0",
+    "emoji-regex": "^10.4.0",
     "eventemitter3": "^5.0.1",
     "expo": "~52.0.23",
     "expo-application": "~6.0.1",
@@ -63,10 +65,13 @@
     "react-native-safe-area-context": "4.14.1",
     "react-native-screens": "~4.4.0",
     "react-native-svg": "^15.10.1",
+    "react-native-uitextview": "^1.4.0",
     "react-native-url-polyfill": "^2.0.0",
     "react-native-web": "~0.19.13",
     "react-native-web-webview": "^1.0.2",
     "react-native-webview": "^13.12.5",
+    "react-responsive": "^10.0.0",
+    "tlds": "^1.255.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {

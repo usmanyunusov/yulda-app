@@ -4,7 +4,7 @@ import { useBottomSheet, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useUnit } from "effector-react";
 
 import { SearchInput } from "#/shared/ui/forms/search-input";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { type ICity } from "#/shared/api/dispetcher";
 
 import { apiModel } from "./model";

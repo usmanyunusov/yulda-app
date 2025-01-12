@@ -11,10 +11,9 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a, useTheme } from "#/shared/lib/alf";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { HITSLOP_20 } from "#/shared/lib/constants";
-import { useTheme } from "#/shared/hooks";
 
 const Context = React.createContext<{
   inputRef: React.RefObject<TextInput> | null;

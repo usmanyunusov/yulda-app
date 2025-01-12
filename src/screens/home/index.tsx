@@ -9,7 +9,7 @@ import { DEFAULT_SNAPPOINTS, useModalControls } from "#/shared/services/modals";
 import { MapContainer } from "#/services/map";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { orderSearchService } from "#/services/order/order-search";
 import { useModel } from "#/shared/lib/composer";
 
@@ -83,10 +83,10 @@ export function HomeScreen() {
                     },
                   });
                 } else {
-                  openModal({
-                    name: "order-list-modal",
-                    value: stores.places.map((i: any) => i.pin),
-                  });
+                  // openModal({
+                  //   name: "order-list-modal",
+                  //   value: stores.places.map((i: any) => i.pin),
+                  // });
                 }
               }
             }

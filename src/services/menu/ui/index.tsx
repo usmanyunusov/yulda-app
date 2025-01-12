@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { UserAvatar } from "#/shared/ui/util/user-avatar";
 import { MenuModal, useModalControls } from "#/shared/services/modals";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { authService } from "#/shared/services/auth";
 import { useModel } from "#/shared/lib/composer";
 import { appVersion } from "#/shared/lib/app-info";

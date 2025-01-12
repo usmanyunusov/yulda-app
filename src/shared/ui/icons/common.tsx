@@ -1,10 +1,8 @@
-import React from "react";
 import { StyleSheet, TextProps } from "react-native";
 import type { PathProps, SvgProps } from "react-native-svg";
 import { Defs, LinearGradient, Stop } from "react-native-svg";
 import { nanoid } from "nanoid/non-secure";
-import { tokens } from "#/shared/lib";
-import { useTheme } from "#/shared/hooks";
+import { tokens, useTheme } from "#/shared/lib/alf";
 
 export type Props = {
   fill?: PathProps["fill"];

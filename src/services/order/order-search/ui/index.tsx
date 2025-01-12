@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { useModalControls } from "#/shared/services/modals";
 import { colors } from "#/shared/lib/styles";
 import { SelectButton } from "#/shared/ui/select-button";

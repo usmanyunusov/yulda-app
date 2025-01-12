@@ -7,9 +7,9 @@ import {
   ViewStyle,
 } from "react-native";
 
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
-import { useTheme } from "#/shared/hooks";
+import { useTheme } from "../lib/alf";
 
 export function SelectButton(props: {
   value?: string;

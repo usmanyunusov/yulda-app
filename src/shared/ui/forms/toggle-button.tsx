@@ -8,8 +8,7 @@ import {
 } from "react-native";
 
 import * as Toggle from "#/shared/ui/forms/toggle";
-import { useTheme } from "#/shared/hooks";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a, useTheme } from "#/shared/lib/alf";
 import { native } from "#/shared/lib/platform";
 
 type ItemProps = Omit<Toggle.ItemProps, "style" | "role" | "children"> &

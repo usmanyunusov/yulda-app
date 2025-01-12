@@ -19,7 +19,7 @@ import { NativeStackView } from "@react-navigation/native-stack";
 import type { NativeStackNavigatorProps } from "@react-navigation/native-stack/src/types";
 
 import { isNative } from "#/shared/lib/detection";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a } from "#/shared/lib/alf";
 import { authService } from "#/shared/services/auth";
 import { useModel } from "#/shared/lib/composer";
 import { Menu_Stroke2_Corner0_Rounded as Menu } from "#/shared/ui/icons/menu";

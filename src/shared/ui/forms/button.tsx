@@ -13,11 +13,13 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { useTheme } from "#/shared/hooks";
-import { atoms as a } from "#/shared/lib/atoms";
-import { select } from "#/shared/lib/select";
-import { tokens } from "#/shared/lib";
-import { flatten } from "#/shared/lib/flatten";
+import {
+  atoms as a,
+  select,
+  tokens,
+  flatten,
+  useTheme,
+} from "#/shared/lib/alf";
 import { Props as SVGIconProps } from "#/shared/ui/icons/common";
 
 export type ButtonVariant = "solid" | "outline" | "ghost" | "gradient";

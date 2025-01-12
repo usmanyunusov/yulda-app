@@ -2,10 +2,9 @@ import { BottomSheetView, useBottomSheet } from "@gorhom/bottom-sheet";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useModalControls } from "#/shared/services/modals";
-import { atoms as a } from "#/shared/lib/atoms";
+import { atoms as a, useTheme } from "#/shared/lib/alf";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/forms/button";
 import { TimesLarge_Stroke2_Corner0_Rounded as X } from "#/shared/ui/icons/times";
-import { useTheme } from "#/shared/hooks";
 import { web } from "#/shared/lib/platform";
 import { useModel } from "#/shared/lib/composer";
 import { orderSearchService } from "#/services/order/order-search";

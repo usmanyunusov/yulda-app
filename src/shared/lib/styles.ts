@@ -1,5 +1,6 @@
-import { Dimensions, StyleProp, StyleSheet } from "react-native";
+import { Dimensions, StyleProp, StyleSheet, TextStyle } from "react-native";
 import { isWeb } from "./detection";
+import { TypographyVariant, Theme } from "./theme-context";
 
 export const colors = {
   white: "#ffffff",
@@ -229,4 +230,14 @@ export function addStyle<T>(
     return base.concat([addedStyle]);
   }
   return [base, addedStyle];
+}
+
+export function lh(
+  theme: Theme,
+  type: TypographyVariant,
+  height: number
+): TextStyle {
+  return {
+    lineHeight: Math.round((theme.typography[type].fontSize || 16) * height),
+  };
 }

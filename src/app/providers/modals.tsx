@@ -19,11 +19,12 @@ import {
 } from "#/shared/services/modals";
 
 import { createCustomBackdrop } from "#/shared/lib/bottom-sheet-custom-backdrop";
+import { orderDetailsService } from "#/services/order/order-details";
 
 const { MenuModal } = menuService.containers;
-const { OrderListModal } = orderListService.containers;
 const { OrderCreateModal } = orderCreateService.containers;
 const { OrderSearchModal } = orderSearchService.containers;
+const { OrderDetailsModal } = orderDetailsService.containers;
 
 export function ModalsContainer() {
   const { activeModals } = useModals();
@@ -54,13 +55,13 @@ function Item(props: Modal) {
   } else if (props.name === "date-picker-modal") {
     snapPoints = [];
     element = <DatePickerModal.Component {...props} />;
-  } else if (props.name === "order-list-modal") {
-    dynamicSizing = false;
-    snapPoints = ["100%"];
-    element = <OrderListModal.Component {...props} />;
   } else if (props.name === "menu-modal") {
     snapPoints = ["100%"];
     element = <MenuModal.Component {...props} />;
+  } else if (props.name === "order-details-modal") {
+    dynamicSizing = false;
+    snapPoints = ["fullscreen"];
+    element = <OrderDetailsModal.Component {...props} />;
   } else {
     return null;
   }

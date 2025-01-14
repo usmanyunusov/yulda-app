@@ -1,18 +1,20 @@
 import { NavigationState, PartialState } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
+export type { NativeStackScreenProps } from "@react-navigation/native-stack";
+
 export type CommonNavigatorParams = {
   NotFound: undefined;
 };
 
 export type AllNavigatorParams = CommonNavigatorParams & {
   Home: undefined;
-  Search: undefined;
+  Search: { q?: string };
 };
 
 export type FlatNavigatorParams = CommonNavigatorParams & {
   Home: undefined;
-  Search: undefined;
+  Search: { q?: string };
 };
 
 export type State =

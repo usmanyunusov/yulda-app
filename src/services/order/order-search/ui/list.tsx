@@ -1,33 +1,26 @@
-import { useEffect, useMemo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-
-import { orderSearchService } from "#/services/order/order-search";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { BottomSheetFlatList } from "@gorhom/bottom-sheet";
 
 import { atoms as a } from "#/shared/lib/alf";
 import { getNextTwoWeeksDates } from "#/services/date-picker/lib";
 import { useModel } from "#/shared/lib/composer";
 import { dispetcherApi } from "#/shared/api";
-import { useModalControls } from "#/shared/services/modals";
+import {
+  type OrderListModal,
+  useModalControls,
+} from "#/shared/services/modals";
 import { UserAvatar } from "#/shared/ui/util/user-avatar";
 
-import { apiModel } from "../model";
+import { api } from "../model";
+import { ScrollView } from "react-native-gesture-handler";
 
-export function Component(props: { value: number[][] }) {
-  const { actions, stores } = useModel({
-    mounted: apiModel.inputs.start,
-    orders: apiModel.outputs.$orders,
-    places: orderSearchService.outputs.$places,
+export function Component(_: OrderListModal) {
+  const { stores } = useModel({
+    orders: api.outputs.$orders,
+    places: api.outputs.$places,
   });
 
-  const query = useMemo(() => {
-    return props.value.map((i) => i.join(",")).join(";");
-  }, [props.value]);
-
   const days = getNextTwoWeeksDates();
-
-  useEffect(() => {
-    actions.mounted({ query });
-  }, [query]);
 
   return (
     <View
@@ -36,9 +29,10 @@ export function Component(props: { value: number[][] }) {
         a.w_full,
         a.relative,
         a.flex_shrink,
+        a.overflow_hidden,
         {
-          overflow: "hidden",
-          borderRadius: 24,
+          borderTopStartRadius: 24,
+          borderTopEndRadius: 24,
           backgroundColor: "rgb(241, 243, 245)",
         },
       ]}
@@ -131,13 +125,19 @@ export function Component(props: { value: number[][] }) {
           </View>
         </ScrollView>
       </View>
-      <ScrollView style={[a.flex_shrink]} showsVerticalScrollIndicator={false}>
-        <View style={[a.gap_3xs, a.flex_shrink]}>
-          {stores.orders?.list.map((order) => (
-            <OrderCard {...order} key={order.id} />
-          ))}
-        </View>
-      </ScrollView>
+      <BottomSheetFlatList
+        showsVerticalScrollIndicator={false}
+        data={stores.orders?.list}
+        keyExtractor={(i) => i.id}
+        renderItem={({ item }) => <OrderCard {...item} key={item.id} />}
+        refreshing={false}
+        contentContainerStyle={[
+          a.gap_xs,
+          {
+            backgroundColor: "#F5F4F2",
+          },
+        ]}
+      />
     </View>
   );
 }
@@ -155,45 +155,68 @@ function OrderCard(props: dispetcherApi.IOrderItem) {
         });
       }}
     >
-      <View style={[a.flex_row, a.p_lg, a.gap_lg]}>
-        <View style={styles.card_top_left}>
-          <Text style={styles.card_date}>
-            <Text style={styles.card_date_time}>05:30</Text>
-            <Text style={styles.card_date_day}>4 ноя</Text>
+      <View style={[a.flex_row, a.p_lg, a.pb_md, a.gap_sm]}>
+        <View style={styles.top_left}>
+          <Text style={[a.text_left, styles.trip_title]}>
+            {props.points[0].title}
           </Text>
-          <View style={styles.card_cities}>
-            {props.points.map((point, index, arr) => (
-              <View style={styles.card_cities_item} key={point._id}>
-                {arr.length - 1 !== index && (
-                  <View style={styles.card_city_lint} />
-                )}
-                <View style={styles.card_city_point} />
-                <Text style={styles.card_city_title}>{point.title}</Text>
-              </View>
-            ))}
-          </View>
+          <Text style={[a.text_left, styles.trip_address]}>
+            Башкортостан, городской округ Уфа, Уфа
+          </Text>
         </View>
-        <View style={styles.card_top_rigth}>
-          <Text style={styles.card_price}>
-            <Text style={styles.card_price_value}>{props.price} ₽</Text>
+
+        <View style={styles.top_rigth}>
+          <Text style={[a.text_right, styles.trip_title]}>
+            {props.points[props.points.length - 1].title}
+          </Text>
+          <Text style={[a.text_right, styles.trip_address]}>
+            Башкортостан, городской округ Сибай, Сибай
           </Text>
         </View>
       </View>
+
       <View
         style={[
           a.flex_row,
           a.align_center,
+          a.pb_sm,
+          a.mx_lg,
+          styles.trip_middle,
+        ]}
+      >
+        <View style={[a.align_start]}>
+          <Text style={[styles.trip_time]}>10:00 – 12:00</Text>
+          <Text style={[styles.trip_date]}>4 ноября</Text>
+        </View>
+        <View style={[a.ml_auto]}>
+          <Text
+            style={[
+              a.text_right,
+              styles.trip_status,
+              styles.trip_status_pending,
+            ]}
+          >
+            4 места
+          </Text>
+        </View>
+      </View>
+
+      <View
+        style={[
+          a.flex_row,
+          a.align_center,
+          a.justify_between,
           a.p_lg,
-          a.pt_0,
           a.flex_row,
           a.gap_lg,
         ]}
       >
-        <View
-          style={[a.flex_row, a.align_center, styles.card_driver, a.gap_sm]}
-        >
+        <View style={[a.flex_row, a.align_center, a.gap_sm]}>
           <UserAvatar size={32} />
-          <Text>{props.author.first_name}</Text>
+          <Text style={styles.trip_user}>{props.author.first_name}</Text>
+        </View>
+        <View style={[a.flex_row, a.align_end]}>
+          <Text style={[a.text_right, styles.trip_price]}>{props.price} ₽</Text>
         </View>
       </View>
     </Pressable>
@@ -202,74 +225,74 @@ function OrderCard(props: dispetcherApi.IOrderItem) {
 
 const styles = StyleSheet.create({
   card_root: {
-    backgroundColor: "rgb(255, 255, 255)",
-  },
-  card_top_left: {
-    flexDirection: "row",
-    gap: 16,
-    flex: 1,
-  },
-  card_top_rigth: {},
-  card_date: {
-    display: "flex",
-    flexDirection: "column",
-    textAlign: "center",
-    fontSize: 12,
-  },
-  card_date_time: {
-    fontSize: 14,
-    fontWeight: 600,
-    lineHeight: 18,
-  },
-  card_date_day: {},
-  card_cities: {
-    gap: 16,
-    flex: 1,
-  },
-  card_cities_item: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  card_city_lint: {
-    left: 5,
-    position: "absolute",
-    top: 9,
-    bottom: -25,
-    width: 0,
-    borderLeftWidth: 2,
-    borderLeftColor: "rgb(92, 90, 87)",
-    borderStyle: "dashed",
-    backgroundColor: "transparent",
-  },
-  card_city_point: {
-    top: 3,
-    width: 12,
-    height: 12,
     backgroundColor: "#fff",
-    borderColor: "rgb(92, 90, 87)",
-    borderWidth: 2,
-    borderRadius: 12,
   },
-  card_city_title: {
+
+  top_left: {
+    flex: 1,
+  },
+
+  top_rigth: {
+    flex: 1,
+  },
+
+  top_center: {
+    flex: 0.5,
+  },
+
+  trip_title: {
+    fontSize: 16,
+    fontWeight: 500,
+    color: "#21201F",
+  },
+
+  trip_address: {
+    fontSize: 12,
+    fontWeight: 400,
+    color: "#9E9B98",
+  },
+
+  trip_time: {
     fontSize: 14,
-    lineHeight: 18,
-    fontWeight: 600,
+    fontWeight: 400,
+    color: "#21201F",
   },
 
-  card_price: {
-    display: "flex",
-    flexDirection: "column",
-    textAlign: "center",
-    fontSize: 20,
+  trip_date: {
+    fontSize: 12,
+    lineHeight: 12,
+    fontWeight: 400,
+    color: "#9E9B98",
   },
-  card_price_value: {
-    fontSize: 18,
+
+  trip_user: {
+    fontSize: 14,
+    fontWeight: 400,
+    color: "#21201F",
+  },
+
+  trip_price: {
+    fontSize: 24,
+    fontWeight: 500,
+    color: "#21201F",
+  },
+
+  trip_status: {
+    fontSize: 12,
     fontWeight: 700,
-  },
-  card_bottom: {
-    flexDirection: "row",
-    gap: 16,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 9999,
   },
 
-  card_driver: {},
+  trip_status_pending: {
+    backgroundColor: "#9E9B98",
+    color: "#fff",
+  },
+
+  trip_middle: {
+    borderBottomWidth: 1,
+    borderStyle: "solid",
+    borderColor: "#F5F4F2",
+  },
 });

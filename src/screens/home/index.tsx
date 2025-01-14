@@ -4,13 +4,12 @@ import BottomSheet from "@gorhom/bottom-sheet";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 
-import { DEFAULT_SNAPPOINTS, useModalControls } from "#/shared/services/modals";
+import { orderSearchService } from "#/services/order/order-search";
 
-import { MapContainer } from "#/services/map";
+import { DEFAULT_SNAPPOINTS, useModalControls } from "#/shared/services/modals";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/util/button";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
 import { atoms as a } from "#/shared/lib/alf";
-import { orderSearchService } from "#/services/order/order-search";
 import { useModel } from "#/shared/lib/composer";
 
 const { OrderSearchModal } = orderSearchService.containers;
@@ -36,18 +35,16 @@ export function HomeScreen() {
 
   return (
     <View style={[styles.root]}>
-      <View style={styles.map}>
-        {/* <MapContainer /> */}
-        <Text>asd</Text>
-      </View>
-      <View style={styles.order}>
+      <View style={styles.map}>{/* <MapContainer /> */}</View>
+      <View style={styles.order} />
+      <View style={styles.search}>
         <BottomSheet
           snapPoints={[288, ...DEFAULT_SNAPPOINTS]}
           android_keyboardInputMode="adjustResize"
           keyboardBlurBehavior="restore"
           handleIndicatorStyle={{ backgroundColor: "#fff" }}
-          handleStyle={[styles.handle]}
-          backgroundStyle={[styles.background]}
+          handleStyle={styles.handle}
+          backgroundStyle={styles.background}
           enableDynamicSizing={false}
         >
           <OrderSearchModal.Component />
@@ -83,10 +80,9 @@ export function HomeScreen() {
                     },
                   });
                 } else {
-                  // openModal({
-                  //   name: "order-list-modal",
-                  //   value: stores.places.map((i: any) => i.pin),
-                  // });
+                  openModal({
+                    name: "order-list-modal",
+                  });
                 }
               }
             }
@@ -109,7 +105,7 @@ export function HomeScreen() {
                 ? "Выберите точку назначения"
                 : notStartAt
                 ? "Выберите дату и время"
-                : "Запланировать поезду"}
+                : "Запланировать поездку"}
             </ButtonText>
             {!notStartAt && (
               <ButtonText
@@ -169,6 +165,12 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 
+  search: {
+    position: "absolute",
+    height: "100%",
+    width: "100%",
+  },
+
   handle: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
@@ -199,11 +201,12 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     backgroundColor: "white",
-    shadowColor: "hsla(40, 3%, 45%, 0.1)",
+    shadowColor: "hsl(40, 3%, 45%)",
     shadowOffset: {
       width: 0,
       height: -4,
     },
+    shadowOpacity: 0.1,
     shadowRadius: 20,
     gap: 8,
   },

@@ -1,5 +1,6 @@
-import { getCitiesFx } from "#/shared/services/api";
 import { concurrency, createQuery } from "@farfetched/core";
+
+import { getCitiesFx } from "#/shared/services/api";
 
 const query = createQuery({ effect: getCitiesFx });
 

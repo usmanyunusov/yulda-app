@@ -1,5 +1,5 @@
-import { attach, createEvent, createStore, sample } from "effector";
-import { equals } from "patronum";
+import { attach, createEvent, createStore, merge, sample } from "effector";
+import { equals, or } from "patronum";
 
 import { AuthRequsetStatus, AuthStatus } from "../const";
 import { jwtModel } from "./jwt";
@@ -44,6 +44,11 @@ const $authStatus = sample({
 
 const $isAuthorized = equals($authStatus, AuthStatus.Authorized);
 const $isUnauthorized = equals($authStatus, AuthStatus.Unauthorized);
+const $isReady = sample({
+  source: $authStatus,
+  fn: (status) =>
+    status === AuthStatus.Authorized || status === AuthStatus.Unauthorized,
+});
 const authorized = sample({ clock: $isAuthorized, filter: Boolean });
 const unauthorized = sample({ clock: $isUnauthorized, filter: Boolean });
 
@@ -52,6 +57,7 @@ export const authorizeModel = {
     resetAuthStatus,
   },
   outputs: {
+    $isReady,
     $authStatus,
     $isAuthorized,
     $isUnauthorized,

@@ -1,3 +1,5 @@
+import { AUTH_REDIRECT_URL } from "#/shared/config/env/env";
+
 import { ApiClient } from "../api-client";
 import { AvailableLoginMethods, Schema, StorageType, UserInfo } from "../types";
 import JWTStorage from "../jwt-storage";
@@ -140,7 +142,7 @@ export class OAuth extends EventEmitter {
         `${this.authPrefix}/${method}`
       )}?${new URLSearchParams({
         uid: this.uid,
-        redirect_uri: "http://localhost:3000",
+        redirect_uri: AUTH_REDIRECT_URL,
         // ...params,
       }).toString()}`;
     } catch (err) {

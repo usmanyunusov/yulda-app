@@ -12,7 +12,7 @@ export const DefaultAvatar = memo(({ size }: { size: number }) => {
       fill="none"
       stroke="none"
     >
-      <Circle cx="12" cy="12" r="12" fill="rgb(241, 243, 245)" />
+      <Circle cx="12" cy="12" r="12" fill="#9E9B98" />
       <Circle cx="12" cy="9.5" r="3.5" fill="#fff" />
       <Path
         strokeLinecap="round"

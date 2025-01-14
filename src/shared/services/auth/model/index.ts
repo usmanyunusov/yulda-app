@@ -58,8 +58,8 @@ export const apiModel = {
     ...logoutModel.inputs,
   },
   outputs: {
-    ...userModel.outputs,
     ...guestiaModel.outputs,
+    ...userModel.outputs,
     ...authorizeModel.outputs,
     ...loginModel.outputs,
     ...logoutModel.outputs,

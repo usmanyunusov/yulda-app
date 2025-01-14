@@ -5,8 +5,8 @@ import {
   useNavigation,
 } from "@react-navigation/native";
 
-import { useDedupe } from "#/shared/hooks";
 import { AllNavigatorParams, NavigationProp } from "#/shared/lib/routes/types";
+import { useDedupe } from "./use-dedupe";
 
 export type DebouncedNavigationProp = Pick<
   NavigationProp,

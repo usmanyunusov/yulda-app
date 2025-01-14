@@ -25,9 +25,14 @@ export function Component(_: MenuModal) {
       <View style={[styles.group, styles.user]}>
         <User />
       </View>
-      {/* <View style={[styles.group]}>
+      <View style={[styles.group]}>
         <ListItem>Мои адреса</ListItem>
-      </View> */}
+        <ListItem>Мои поездки</ListItem>
+        <ListItem>Автомобиль</ListItem>
+      </View>
+      <View style={[styles.group]}>
+        <ListItem>Служба поддержки</ListItem>
+      </View>
       <View style={[styles.group, styles.footer]}>
         <ListItem onPress={hadleLogout}>Выйти из профиля</ListItem>
         <About />

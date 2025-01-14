@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { useBottomSheet, BottomSheetScrollView } from "@gorhom/bottom-sheet";
-import { useUnit } from "effector-react";
 
 import { SearchInput } from "#/shared/ui/forms/search-input";
 import { atoms as a } from "#/shared/lib/alf";
 import { type ICity } from "#/shared/api/dispetcher";
+import { useModel } from "#/shared/lib/composer";
 
 import { apiModel } from "./model";
-import { ScrollView } from "react-native-gesture-handler";
-import Animated from 'react-native-reanimated'
 
 export function Component(props: {
   value?: string;
@@ -18,28 +16,31 @@ export function Component(props: {
 }) {
   const { close } = useBottomSheet();
 
-  const searchQuery = useUnit({
+  const { actions, stores } = useModel({
     data: apiModel.internals.query.$data,
     refresh: apiModel.internals.query.refresh,
+    reset: apiModel.internals.query.reset,
   });
 
   const inputRef = React.useRef<TextInput | null>(null);
-
   const [place, setPlace] = useState("");
 
   React.useEffect(() => {
     setPlace(props.value || "");
-  }, [props.value]);
 
-  React.useEffect(() => {
     setTimeout(() => {
       inputRef.current?.focus();
     }, 100);
-  }, []);
+
+    return () => {
+      inputRef.current?.blur();
+      actions.reset();
+    };
+  }, [props.value]);
 
   React.useEffect(() => {
     if (!place) return;
-    searchQuery.refresh({ query: place });
+    actions.refresh({ query: place });
   }, [place]);
 
   return (
@@ -58,8 +59,8 @@ export function Component(props: {
         style={[a.flex_1]}
         showsVerticalScrollIndicator={false}
       >
-        {searchQuery.data &&
-          searchQuery.data.map((city, index) => (
+        {stores.data &&
+          stores.data.map((city, index) => (
             <Item
               key={`${index}_${city.title}`}
               name={city.title}

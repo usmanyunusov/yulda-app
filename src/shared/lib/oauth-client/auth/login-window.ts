@@ -79,8 +79,6 @@ export default class LoginWindow {
   async startAuthFlow() {
     const redirectUri = Linking.createURL("/callback");
 
-    console.log(redirectUri);
-
     this.linkSubscription = Linking.addEventListener(
       "url",
       this.handleAuthMessage.bind(this)

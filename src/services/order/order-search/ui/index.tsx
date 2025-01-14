@@ -1,5 +1,4 @@
 import { StyleSheet, View } from "react-native";
-import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useMemo } from "react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";

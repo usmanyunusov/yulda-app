@@ -28,7 +28,6 @@ module.exports = function (config) {
       },
       androidStatusBar: {
         barStyle: "light-content",
-        backgroundColor: "#00000000",
       },
       androidNavigationBar: {
         barStyle: "light-content",
@@ -108,6 +107,13 @@ module.exports = function (config) {
           },
         ],
         ["expo-screen-orientation", { initialOrientation: "PORTRAIT_UP" }],
+        [
+          "expo-location",
+          {
+            locationAlwaysAndWhenInUsePermission:
+              "Allow $(PRODUCT_NAME) to use your location.",
+          },
+        ],
       ],
     },
   };

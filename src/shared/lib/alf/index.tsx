@@ -13,7 +13,7 @@ import { BLUE_HUE, GREEN_HUE, RED_HUE } from "./util/color-generation";
 import { Device } from "../storage";
 
 export { atoms } from "./atoms";
-// export * from "./breakpoints";
+export * from "./breakpoints";
 export * from "./fonts";
 export * as tokens from "./tokens";
 export * from "./types";

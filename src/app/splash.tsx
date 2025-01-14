@@ -11,6 +11,7 @@ export function Splash({ isReady, children }: React.PropsWithChildren<Props>) {
       SplashScreen.hideAsync();
     }
   }, [isReady]);
+
   if (isReady) {
     return children;
   }

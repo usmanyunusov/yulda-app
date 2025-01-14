@@ -7,7 +7,6 @@ import * as SuggestModal from "#/services/address-suggest";
 import * as DestinationsFormModal from "#/services/destinations-form";
 import * as DatePickerModal from "#/services/date-picker";
 import { menuService } from "#/services/menu";
-import { orderListService } from "#/services/order/order-list";
 import { orderCreateService } from "#/services/order/order-create";
 import { orderSearchService } from "#/services/order/order-search";
 
@@ -23,7 +22,8 @@ import { orderDetailsService } from "#/services/order/order-details";
 
 const { MenuModal } = menuService.containers;
 const { OrderCreateModal } = orderCreateService.containers;
-const { OrderSearchModal } = orderSearchService.containers;
+const { OrderSearchModal, OrderSearchListModal } =
+  orderSearchService.containers;
 const { OrderDetailsModal } = orderDetailsService.containers;
 
 export function ModalsContainer() {
@@ -56,12 +56,13 @@ function Item(props: Modal) {
     snapPoints = [];
     element = <DatePickerModal.Component {...props} />;
   } else if (props.name === "menu-modal") {
-    snapPoints = ["100%"];
     element = <MenuModal.Component {...props} />;
   } else if (props.name === "order-details-modal") {
     dynamicSizing = false;
-    snapPoints = ["fullscreen"];
     element = <OrderDetailsModal.Component {...props} />;
+  } else if (props.name === "order-list-modal") {
+    dynamicSizing = false;
+    element = <OrderSearchListModal.Component {...props} />;
   } else {
     return null;
   }

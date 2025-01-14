@@ -36,6 +36,10 @@ export interface OrderDetailsModal {
   orderId: string;
 }
 
+export interface OrderListModal {
+  name: "order-list-modal";
+}
+
 export interface MenuModal {
   name: "menu-modal";
 }
@@ -45,6 +49,7 @@ export type Modal =
   | SuggestModal
   | CreateOrderModal
   | DestinationsFormModal
+  | OrderListModal
   | DatePickerModal
   | OrderDetailsModal
   | MenuModal

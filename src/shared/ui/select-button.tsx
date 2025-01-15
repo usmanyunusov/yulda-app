@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
 
   placeholder: {
-    color: "hsl(211, 20%, 53%)",
+    color: "#9E9B98",
   },
 });
 
@@ -59,7 +59,7 @@ SelectButton.Divider = () => (
   <View
     style={{
       height: 1,
-      backgroundColor: "rgb(212, 219, 226)",
+      backgroundColor: "rgba(138,135,132,0.2)",
       marginLeft: 24,
       marginRight: 12,
     }}

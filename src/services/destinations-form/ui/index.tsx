@@ -122,25 +122,19 @@ export function Component() {
         ))}
       </View>
 
-      <View style={[a.pt_lg]}>
+      <View>
         <Button
           label={`Reload conversations`}
           color="secondary_inverted"
           size="large"
           variant="solid"
           style={{
-            flex: 1,
-          }}
-          onPress={() => {
-            openModal({
-              name: "suggest-modal",
-              onChange: (city) => {
-                actions.setDestinations([city, ...stores.destinations]);
-              },
-            });
+            paddingTop: 0,
+            paddingBottom: 0,
+            minHeight: 52,
           }}
         >
-          <ButtonText>Добавить заезд</ButtonText>
+          <ButtonText>Создать</ButtonText>
         </Button>
       </View>
     </BottomSheetView>

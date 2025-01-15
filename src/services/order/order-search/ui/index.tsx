@@ -46,7 +46,7 @@ export function Component() {
       <View
         style={{
           borderRadius: 16,
-          backgroundColor: "#f1f3f5",
+          backgroundColor: "#F5F4F2",
           padding: 4,
         }}
       >
@@ -97,7 +97,7 @@ export function Component() {
       <View
         style={{
           borderRadius: 16,
-          backgroundColor: "#f1f3f5",
+          backgroundColor: "#F5F4F2",
           padding: 4,
         }}
       >

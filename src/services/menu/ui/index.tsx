@@ -21,18 +21,23 @@ export function Component(_: MenuModal) {
   };
 
   return (
-    <BottomSheetView style={[a.gap_xs, styles.root]}>
+    <BottomSheetView style={[styles.root]}>
       <View style={[styles.group, styles.user]}>
         <User />
       </View>
+      <Delimeter />
       <View style={[styles.group]}>
         <ListItem>Мои адреса</ListItem>
+        <Divider />
         <ListItem>Мои поездки</ListItem>
+        <Divider />
         <ListItem>Автомобиль</ListItem>
       </View>
+      <Delimeter />
       <View style={[styles.group]}>
         <ListItem>Служба поддержки</ListItem>
       </View>
+      <Delimeter />
       <View style={[styles.group, styles.footer]}>
         <ListItem onPress={hadleLogout}>Выйти из профиля</ListItem>
         <About />
@@ -82,11 +87,34 @@ function About() {
   );
 }
 
+function Divider() {
+  return (
+    <View
+      style={{
+        height: 1,
+        backgroundColor: "#F5F4F2",
+      }}
+    />
+  );
+}
+
+function Delimeter() {
+  return (
+    <View
+      style={{
+        height: 4,
+        backgroundColor: "#F5F4F2",
+      }}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   root: {
-    borderRadius: 24,
+    borderTopStartRadius: 24,
+    borderTopEndRadius: 24,
     overflow: "hidden",
-    backgroundColor: "rgb(241, 243, 245)",
+    backgroundColor: "#F5F4F2",
   },
   group: {
     backgroundColor: "#fff",
@@ -106,6 +134,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingBottom: 40,
+    borderBottomStartRadius: 0,
+    borderBottomEndRadius: 0,
   },
   text: {
     fontSize: 16,

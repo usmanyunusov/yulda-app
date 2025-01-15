@@ -58,7 +58,7 @@ function Item(props: Modal) {
   } else if (props.name === "menu-modal") {
     element = <MenuModal.Component {...props} />;
   } else if (props.name === "order-details-modal") {
-    dynamicSizing = false;
+    snapPoints = [];
     element = <OrderDetailsModal.Component {...props} />;
   } else if (props.name === "order-list-modal") {
     dynamicSizing = false;

@@ -201,13 +201,14 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     backgroundColor: "white",
-    shadowColor: "hsl(40, 3%, 45%)",
+    shadowColor: "black",
     shadowOffset: {
       width: 0,
       height: -4,
     },
     shadowOpacity: 0.1,
     shadowRadius: 20,
+    elevation: 24,
     gap: 8,
   },
 });

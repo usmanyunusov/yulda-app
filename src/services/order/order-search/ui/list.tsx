@@ -33,7 +33,7 @@ export function Component(_: OrderListModal) {
         {
           borderTopStartRadius: 24,
           borderTopEndRadius: 24,
-          backgroundColor: "rgb(241, 243, 245)",
+          backgroundColor: "#F5F4F2",
         },
       ]}
     >
@@ -44,7 +44,7 @@ export function Component(_: OrderListModal) {
           a.gap_lg,
           {
             borderBottomWidth: 1,
-            borderColor: "rgb(241, 243, 245)",
+            borderColor: "#F5F4F2",
             backgroundColor: "rgb(255, 255, 255)",
           },
         ]}
@@ -132,11 +132,11 @@ export function Component(_: OrderListModal) {
         renderItem={({ item }) => <OrderCard {...item} key={item.id} />}
         refreshing={false}
         contentContainerStyle={[
-          a.gap_xs,
           {
             backgroundColor: "#F5F4F2",
           },
         ]}
+        ItemSeparatorComponent={Delimeter}
       />
     </View>
   );
@@ -196,7 +196,7 @@ function OrderCard(props: dispetcherApi.IOrderItem) {
               styles.trip_status_pending,
             ]}
           >
-            4 места
+            {props.seat_count} место свободно
           </Text>
         </View>
       </View>
@@ -213,13 +213,27 @@ function OrderCard(props: dispetcherApi.IOrderItem) {
       >
         <View style={[a.flex_row, a.align_center, a.gap_sm]}>
           <UserAvatar size={32} />
-          <Text style={styles.trip_user}>{props.author.first_name}</Text>
+          <View>
+            <Text style={styles.trip_user}>{props.author.first_name}</Text>
+            <Text style={styles.trip_auto}>Toyota Prius, 2009</Text>
+          </View>
         </View>
         <View style={[a.flex_row, a.align_end]}>
           <Text style={[a.text_right, styles.trip_price]}>{props.price} ₽</Text>
         </View>
       </View>
     </Pressable>
+  );
+}
+
+function Delimeter() {
+  return (
+    <View
+      style={{
+        height: 4,
+        backgroundColor: "#F5F4F2",
+      }}
+    />
   );
 }
 
@@ -269,6 +283,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 400,
     color: "#21201F",
+  },
+
+  trip_auto: {
+    fontSize: 12,
+    lineHeight: 12,
+    fontWeight: 400,
+    color: "#9E9B98",
   },
 
   trip_price: {

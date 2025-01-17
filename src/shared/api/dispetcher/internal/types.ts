@@ -44,8 +44,55 @@ export interface IOrderItem {
   }[];
 }
 
+export interface IOrderById {
+  code: number;
+  item: IOrderItem;
+}
+
 export interface IOrderList {
   code: number;
   count: number;
   list: IOrderItem[];
+}
+
+export interface ICarBrand {
+  id: string;
+  name: string;
+  cyrillicName: string;
+  popular: boolean;
+  country: string;
+}
+
+export interface ICarModel {
+  id: string;
+  name: string;
+  cyrillicName: string;
+  class: string;
+  yearFrom: number;
+  yearTo: number | null;
+  brandId: string;
+}
+
+export interface ICarColor {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface ICarBrandsOutputSchema {
+  code: number;
+  count: number;
+  list: ICarBrand[];
+}
+
+export interface ICarModelsOutputSchema {
+  code: number;
+  count: number;
+  list: ICarModel[];
+}
+
+export interface ICarColorsOutputSchema {
+  code: number;
+  count: number;
+  list: ICarColor[];
 }

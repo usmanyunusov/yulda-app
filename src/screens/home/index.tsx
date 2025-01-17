@@ -11,6 +11,7 @@ import { Button, ButtonIcon, ButtonText } from "#/shared/ui/util/button";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
 import { atoms as a } from "#/shared/lib/alf";
 import { useModel } from "#/shared/lib/composer";
+import * as Layout from "#/shared/ui/layout";
 
 const { OrderSearchModal } = orderSearchService.containers;
 
@@ -34,113 +35,115 @@ export function HomeScreen() {
   );
 
   return (
-    <View style={[styles.root]}>
-      <View style={styles.map}>{/* <MapContainer /> */}</View>
-      <View style={styles.order} />
-      <View style={styles.search}>
-        <BottomSheet
-          snapPoints={[288, ...DEFAULT_SNAPPOINTS]}
-          android_keyboardInputMode="adjustResize"
-          keyboardBlurBehavior="restore"
-          handleIndicatorStyle={{ backgroundColor: "#fff" }}
-          handleStyle={styles.handle}
-          backgroundStyle={styles.background}
-          enableDynamicSizing={false}
-        >
-          <OrderSearchModal.Component />
-        </BottomSheet>
-      </View>
+    <Layout.Screen noInsetTop>
+      <View style={[styles.root]}>
+        <View style={styles.map}>{/* <MapContainer /> */}</View>
+        <View style={styles.order} />
+        <View style={styles.search}>
+          <BottomSheet
+            snapPoints={[288, ...DEFAULT_SNAPPOINTS]}
+            android_keyboardInputMode="adjustResize"
+            keyboardBlurBehavior="restore"
+            handleIndicatorStyle={{ backgroundColor: "#fff" }}
+            handleStyle={styles.handle}
+            backgroundStyle={styles.background}
+            enableDynamicSizing={false}
+          >
+            <OrderSearchModal.Component />
+          </BottomSheet>
+        </View>
 
-      <View style={styles.button}>
-        <Button
-          label={`Reload conversations`}
-          color={notStartAt ? "secondary_inverted" : "negative"}
-          size="large"
-          variant="solid"
-          onPress={() => {
-            if (notDeparture) {
-              openModal({
-                name: "suggest-modal",
-                placeholder: "Откуда поедете?",
-                onChange: actions.setDeparture,
-              });
-            } else {
-              if (notDestinations) {
+        <View style={styles.button}>
+          <Button
+            label={`Reload conversations`}
+            color={notStartAt ? "secondary_inverted" : "negative"}
+            size="large"
+            variant="solid"
+            onPress={() => {
+              if (notDeparture) {
                 openModal({
                   name: "suggest-modal",
-                  placeholder: "Куда поедете?",
-                  onChange: (city) => actions.setDestinations([city]),
+                  placeholder: "Откуда поедете?",
+                  onChange: actions.setDeparture,
                 });
               } else {
-                if (notStartAt) {
+                if (notDestinations) {
                   openModal({
-                    name: "date-picker-modal",
-                    onSubmit: (value) => {
-                      actions.setStartAt(value);
-                    },
+                    name: "suggest-modal",
+                    placeholder: "Куда поедете?",
+                    onChange: (city) => actions.setDestinations([city]),
                   });
                 } else {
-                  openModal({
-                    name: "order-list-modal",
-                  });
+                  if (notStartAt) {
+                    openModal({
+                      name: "date-picker-modal",
+                      onSubmit: (value) => {
+                        actions.setStartAt(value);
+                      },
+                    });
+                  } else {
+                    openModal({
+                      name: "order-list-modal",
+                    });
+                  }
                 }
               }
-            }
-          }}
-          style={[
-            a.flex_1,
-            a.flex_col,
-            {
-              minHeight: 52,
-              paddingBottom: 0,
-              paddingTop: 0,
-            },
-          ]}
-        >
-          <View style={[a.gap_xs]}>
-            <ButtonText>
-              {notDeparture
-                ? "Выберите точку отправления"
-                : notDestinations
-                ? "Выберите точку назначения"
-                : notStartAt
-                ? "Выберите дату и время"
-                : "Запланировать поездку"}
-            </ButtonText>
-            {!notStartAt && (
-              <ButtonText
-                style={{
-                  fontSize: 14,
-                  fontWeight: 400,
-                }}
-              >
-                {stores.startAt
-                  ? format(stores.startAt, "dd MMMM, HH:mm", { locale: ru })
-                  : ""}
+            }}
+            style={[
+              a.flex_1,
+              a.flex_col,
+              {
+                minHeight: 52,
+                paddingBottom: 0,
+                paddingTop: 0,
+              },
+            ]}
+          >
+            <View style={[a.gap_xs]}>
+              <ButtonText>
+                {notDeparture
+                  ? "Выберите точку отправления"
+                  : notDestinations
+                  ? "Выберите точку назначения"
+                  : notStartAt
+                  ? "Выберите дату и время"
+                  : "Запланировать поездку"}
               </ButtonText>
-            )}
-          </View>
-        </Button>
+              {!notStartAt && (
+                <ButtonText
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 400,
+                  }}
+                >
+                  {stores.startAt
+                    ? format(stores.startAt, "dd MMMM, HH:mm", { locale: ru })
+                    : ""}
+                </ButtonText>
+              )}
+            </View>
+          </Button>
 
-        <Button
-          label={`Reload conversations`}
-          color="secondary"
-          size="large"
-          variant="solid"
-          onPress={() => {
-            openModal({
-              name: "create-order-modal",
-            });
-          }}
-          style={{
-            paddingTop: 0,
-            paddingBottom: 0,
-          }}
-        >
-          <ButtonIcon icon={PlusIcon} size="lg" />
-        </Button>
+          <Button
+            label={`Reload conversations`}
+            color="secondary"
+            size="large"
+            variant="solid"
+            onPress={() => {
+              openModal({
+                name: "create-order-modal",
+              });
+            }}
+            style={{
+              paddingTop: 0,
+              paddingBottom: 0,
+            }}
+          >
+            <ButtonIcon icon={PlusIcon} size="lg" />
+          </Button>
+        </View>
       </View>
-    </View>
+    </Layout.Screen>
   );
 }
 

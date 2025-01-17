@@ -31,7 +31,7 @@ export function Component(_: MenuModal) {
         <Divider />
         <ListItem>Мои поездки</ListItem>
         <Divider />
-        <ListItem>Автомобиль</ListItem>
+        <ListItem>Мой автомобиль</ListItem>
       </View>
       <Delimeter />
       <View style={[styles.group]}>

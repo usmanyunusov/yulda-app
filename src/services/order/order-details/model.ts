@@ -1,19 +1,16 @@
 import { createQuery } from "@farfetched/core";
-import { orderListFx } from "./api";
+import { orderItemFx } from "./api";
 import { createEvent, sample } from "effector";
-import { debug } from "patronum";
 
-const orderListQuery = createQuery({
-  effect: orderListFx,
+const orderItemQuery = createQuery({
+  effect: orderItemFx,
 });
 
-debug(orderListQuery.$data);
-
-const start = createEvent<{ query: string }>();
+const start = createEvent<{ id: string }>();
 
 sample({
   clock: start,
-  target: orderListQuery.start,
+  target: orderItemQuery.start,
 });
 
 export const apiModel = {
@@ -21,6 +18,6 @@ export const apiModel = {
     start,
   },
   outputs: {
-    $orders: orderListQuery.$data,
+    $orders: orderItemQuery.$data,
   },
 };

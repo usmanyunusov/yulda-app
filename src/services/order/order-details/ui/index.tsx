@@ -1,11 +1,22 @@
+import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 import { atoms as a } from "#/shared/lib/alf";
 import { type OrderDetailsModal } from "#/shared/services/modals";
 import { Button, ButtonText } from "#/shared/ui/util/button";
+import { useModel } from "#/shared/lib/composer";
+import { apiModel } from "../model";
 
 export function Component(props: OrderDetailsModal) {
+  const { actions } = useModel({
+    start: apiModel.inputs.start,
+  });
+
+  useEffect(() => {
+    actions.start({ id: props.orderId });
+  }, [props.orderId]);
+
   return (
     <View style={[a.flex_1, a.w_full, a.relative, a.flex_shrink, styles.root]}>
       <BottomSheetScrollView showsVerticalScrollIndicator={false}>
@@ -43,8 +54,8 @@ export function Component(props: OrderDetailsModal) {
           </ListItem>
           <Divider />
           <ListItem>
-            <Text style={[styles.small_text]}>Свободные места</Text>
-            <Text style={styles.text}>3</Text>
+            <Text style={[styles.small_text]}>Количество свободных мест</Text>
+            <Text style={styles.text}>2 из 3</Text>
           </ListItem>
         </View>
 

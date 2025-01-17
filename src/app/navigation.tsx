@@ -49,7 +49,6 @@ const FlatNavigator = () => {
         options={{
           title: title("Поиск"),
           requireAuth: true,
-          freezeOnBlur: false,
         }}
       />
     </Flat.Navigator>

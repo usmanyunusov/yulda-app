@@ -35,7 +35,7 @@ export function HomeScreen() {
   );
 
   return (
-    <Layout.Screen noInsetTop>
+    <Layout.Screen>
       <View style={[styles.root]}>
         <View style={styles.map}>{/* <MapContainer /> */}</View>
         <View style={styles.order} />

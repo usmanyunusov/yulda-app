@@ -9,11 +9,13 @@ export type CommonNavigatorParams = {
 
 export type AllNavigatorParams = CommonNavigatorParams & {
   Home: undefined;
+  MeCar: undefined;
   Search: { q?: string };
 };
 
 export type FlatNavigatorParams = CommonNavigatorParams & {
   Home: undefined;
+  MeCar: undefined;
   Search: { q?: string };
 };
 

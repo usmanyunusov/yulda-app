@@ -138,6 +138,7 @@ export function useAlf() {
 
 export function useTheme(theme?: ThemeName) {
   const alf = useAlf();
+
   return React.useMemo(() => {
     return theme ? alf.themes[theme] : alf.theme;
   }, [theme, alf]);

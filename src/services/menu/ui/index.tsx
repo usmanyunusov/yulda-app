@@ -1,146 +1,139 @@
-import { BottomSheetView } from "@gorhom/bottom-sheet";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { UserAvatar } from "#/shared/ui/util/user-avatar";
-import { MenuModal, useModalControls } from "#/shared/services/modals";
+import {
+  MenuModal,
+  ScrollView,
+  useModalControls,
+} from "#/shared/services/modals";
 import { atoms as a } from "#/shared/lib/alf";
 import { authService } from "#/shared/services/auth";
 import { useModel } from "#/shared/lib/composer";
 import { appVersion } from "#/shared/lib/app-info";
+import { SheetLayout } from "#/shared/ui/sheet-layout";
+import { Block } from "#/shared/ui/blocks";
+import * as ToggleButton from "#/shared/ui/forms/toggle-button";
+
+export const TABS = [
+  {
+    label: "Я пассажир",
+    name: "passenger",
+  },
+  {
+    label: "Я водитель",
+    name: "driver",
+  },
+];
 
 export function Component(_: MenuModal) {
-  const { closeAllModals } = useModalControls();
+  const { closeAllModals, openModal, closeModal } = useModalControls();
 
-  const { actions } = useModel({
+  const { actions, stores } = useModel({
+    user: authService.outputs.$user,
+    isDriver: authService.outputs.$isDriver,
     logout: authService.inputs.logout,
+    toggleUserIsDriver: authService.inputs.toggleUserIsDriver,
   });
 
-  const hadleLogout = () => {
+  const handleLogout = () => {
     actions.logout();
     closeAllModals();
   };
 
   return (
-    <BottomSheetView style={[styles.root]}>
-      <View style={[styles.group, styles.user]}>
-        <User />
-      </View>
-      <Delimeter />
-      <View style={[styles.group]}>
-        <ListItem>Мои адреса</ListItem>
-        <Divider />
-        <ListItem>Мои поездки</ListItem>
-        <Divider />
-        <ListItem>Мой автомобиль</ListItem>
-      </View>
-      <Delimeter />
-      <View style={[styles.group]}>
-        <ListItem>Служба поддержки</ListItem>
-      </View>
-      <Delimeter />
-      <View style={[styles.group, styles.footer]}>
-        <ListItem onPress={hadleLogout}>Выйти из профиля</ListItem>
-        <About />
-      </View>
-    </BottomSheetView>
-  );
-}
+    <SheetLayout.Screen rounded>
+      <ScrollView>
+        <Block.Group rounded style={styles.user}>
+          <View style={[a.align_center, a.gap_lg]}>
+            <View style={[a.align_center, a.gap_xs]}>
+              <Text style={[a.flex, a.justify_center]}>
+                <UserAvatar size={72} />
+              </Text>
+              <View>
+                <Block.Title style={[a.text_center]}>
+                  {stores.user?.name}
+                </Block.Title>
+                <Block.Subtitle style={[a.text_center]}>
+                  {stores.user?.email}
+                </Block.Subtitle>
+              </View>
+            </View>
 
-function ListItem(
-  props: React.PropsWithChildren<{
-    onPress?: () => void;
-  }>
-) {
-  return (
-    <Pressable style={[styles.max_wide_group_items]} onPress={props.onPress}>
-      <View style={[a.justify_center, styles.list_item]}>
-        <Text style={styles.text}>{props.children}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-function User() {
-  const { stores } = useModel({
-    user: authService.outputs.$user,
-  });
-
-  return (
-    <View style={[a.flex_col, a.align_center, a.gap_xs]}>
-      <Text style={[a.flex, a.justify_center]}>
-        <UserAvatar size={72} />
-      </Text>
-      <View style={[a.flex_col, a.align_center]}>
-        <Text style={styles.text}>{stores.user?.name}</Text>
-        <Text style={styles.small_text}>{stores.user?.email}</Text>
-      </View>
-    </View>
-  );
-}
-
-function About() {
-  return (
-    <View style={[a.flex, a.flex_col, a.justify_center]}>
-      <Text style={styles.small_text}>Yulda — сервис поиска попутчиков.</Text>
-      <Text style={styles.small_text}>Версия {appVersion}</Text>
-    </View>
-  );
-}
-
-function Divider() {
-  return (
-    <View
-      style={{
-        height: 1,
-        backgroundColor: "#F5F4F2",
-      }}
-    />
-  );
-}
-
-function Delimeter() {
-  return (
-    <View
-      style={{
-        height: 4,
-        backgroundColor: "#F5F4F2",
-      }}
-    />
+            <ToggleButton.Group
+              label={"Кто вы?"}
+              values={[stores.isDriver ? "driver" : "passenger"]}
+              onChange={(values) => {
+                actions.toggleUserIsDriver({
+                  type: values[0] as "passenger" | "driver",
+                });
+              }}
+            >
+              {TABS.map((tab) => (
+                <ToggleButton.Button
+                  key={tab.name}
+                  label={tab.label}
+                  name={tab.name}
+                >
+                  <ToggleButton.ButtonText>{tab.label}</ToggleButton.ButtonText>
+                </ToggleButton.Button>
+              ))}
+            </ToggleButton.Group>
+          </View>
+        </Block.Group>
+        <Block.Delimeter />
+        <Block.Group rounded>
+          <Block.Item>
+            <Block.Title>Мои адреса</Block.Title>
+          </Block.Item>
+          <Block.Divider />
+          <Block.Item>
+            <Block.Title>Мои поездки</Block.Title>
+          </Block.Item>
+          <Block.Divider />
+          {stores.isDriver && (
+            <Block.Item
+              onPress={() => {
+                openModal({
+                  name: "my-car-modal",
+                });
+              }}
+            >
+              <Block.Subtitle>Автомобиль</Block.Subtitle>
+              <Block.Title>
+                {stores.user?.car_info || "Добавить автомобиль"}
+              </Block.Title>
+            </Block.Item>
+          )}
+        </Block.Group>
+        <Block.Delimeter />
+        <Block.Group rounded>
+          <Block.Item>
+            <Block.Title>Чат-поддержки</Block.Title>
+          </Block.Item>
+        </Block.Group>
+        <Block.Delimeter />
+        <Block.Group rounded style={styles.footer}>
+          <Block.Item onPress={handleLogout}>
+            <Block.Title>Выйти из профиля</Block.Title>
+          </Block.Item>
+          <Block.Item>
+            <Block.Subtitle>Yulda — сервис поиска попутчиков.</Block.Subtitle>
+            <Block.Subtitle>Версия {appVersion}</Block.Subtitle>
+          </Block.Item>
+        </Block.Group>
+      </ScrollView>
+    </SheetLayout.Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    borderTopStartRadius: 24,
-    borderTopEndRadius: 24,
-    overflow: "hidden",
-    backgroundColor: "#F5F4F2",
-  },
-  group: {
-    backgroundColor: "#fff",
-    borderRadius: 24,
-    flexShrink: 0,
-    paddingHorizontal: 16,
-  },
   user: {
     paddingVertical: 16,
   },
-  max_wide_group_items: {
-    marginHorizontal: -16,
-  },
-  list_item: {
-    minHeight: 56,
-    paddingHorizontal: 16,
-  },
+
   footer: {
     paddingBottom: 40,
     borderBottomStartRadius: 0,
     borderBottomEndRadius: 0,
-  },
-  text: {
-    fontSize: 16,
-  },
-  small_text: {
-    fontSize: 12,
   },
 });

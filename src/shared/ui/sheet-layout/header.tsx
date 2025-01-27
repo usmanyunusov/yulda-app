@@ -1,0 +1,157 @@
+import { useContext, createContext, useCallback } from "react";
+import { GestureResponderEvent, View } from "react-native";
+
+import {
+  atoms as a,
+  platform,
+  TextStyleProp,
+  useBreakpoints,
+  useGutters,
+  useTheme,
+  web,
+} from "#/shared/lib/alf";
+import { isIOS } from "#/shared/lib/detection";
+import { HITSLOP_30 } from "#/shared/lib/constants";
+import { Button, ButtonIcon, ButtonProps } from "#/shared/ui/util/button";
+import { ArrowLeft_Stroke2_Corner0_Rounded as ArrowLeft } from "#/shared/ui/icons/arrow";
+import { Text } from "#/shared/ui/util/typography";
+
+import { BUTTON_VISUAL_ALIGNMENT_OFFSET, HEADER_SLOT_SIZE } from "./const";
+
+export function Outer({
+  children,
+  noBottomBorder,
+  headerRef,
+  sticky = true,
+}: {
+  children: React.ReactNode;
+  noBottomBorder?: boolean;
+  headerRef?: React.MutableRefObject<View | null>;
+  sticky?: boolean;
+}) {
+  const t = useTheme();
+  const gutters = useGutters([0, "base"]);
+  const { gtMobile } = useBreakpoints();
+
+  return (
+    <View
+      ref={headerRef}
+      style={[
+        a.w_full,
+        !noBottomBorder && a.border_b,
+        a.flex_row,
+        a.align_center,
+        a.gap_sm,
+        sticky && web([a.sticky, { top: 0 }, a.z_10, t.atoms.bg]),
+        gutters,
+        platform({
+          native: [a.pb_xs, { minHeight: 52 }],
+          web: [a.py_xs, { minHeight: 52 }],
+        }),
+        t.atoms.border_contrast_low,
+        gtMobile && [a.mx_auto, { maxWidth: 600 }],
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+const AlignmentContext = createContext<"platform" | "left">("platform");
+
+export function Content({
+  children,
+  align = "platform",
+}: {
+  children?: React.ReactNode;
+  align?: "platform" | "left";
+}) {
+  return (
+    <View
+      style={[
+        a.flex_1,
+        a.justify_center,
+        isIOS && align === "platform" && a.align_center,
+        { minHeight: HEADER_SLOT_SIZE },
+      ]}
+    >
+      <AlignmentContext.Provider value={align}>
+        {children}
+      </AlignmentContext.Provider>
+    </View>
+  );
+}
+
+export function Slot({ children }: { children?: React.ReactNode }) {
+  return <View style={[a.z_50, { width: HEADER_SLOT_SIZE }]}>{children}</View>;
+}
+
+export function BackButton({ onPress, style, ...props }: Partial<ButtonProps>) {
+  const onPressBack = useCallback(
+    (evt: GestureResponderEvent) => {
+      onPress?.(evt);
+    },
+    [onPress]
+  );
+
+  return (
+    <Slot>
+      <Button
+        label={`Go back`}
+        size="small"
+        variant="ghost"
+        color="secondary"
+        shape="square"
+        onPress={onPressBack}
+        hitSlop={HITSLOP_30}
+        style={[{ marginLeft: -BUTTON_VISUAL_ALIGNMENT_OFFSET }, style]}
+        {...props}
+      >
+        <ButtonIcon icon={ArrowLeft} size="lg" />
+      </Button>
+    </Slot>
+  );
+}
+
+export function TitleText({
+  children,
+  style,
+}: { children: React.ReactNode } & TextStyleProp) {
+  const { gtMobile } = useBreakpoints();
+  const align = useContext(AlignmentContext);
+
+  return (
+    <Text
+      style={[
+        a.text_lg,
+        a.font_bold,
+        isIOS && align === "platform" && a.text_center,
+        gtMobile && a.text_lg,
+        style,
+      ]}
+      numberOfLines={2}
+      emoji
+    >
+      {children}
+    </Text>
+  );
+}
+
+export function SubtitleText({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const align = useContext(AlignmentContext);
+
+  return (
+    <Text
+      style={[
+        a.text_sm,
+        a.leading_snug,
+        isIOS && align === "platform" && a.text_center,
+        t.atoms.text_contrast_medium,
+      ]}
+      numberOfLines={2}
+    >
+      {children}
+    </Text>
+  );
+}

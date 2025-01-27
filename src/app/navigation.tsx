@@ -5,7 +5,7 @@ import {
 } from "@react-navigation/native";
 
 import { HomeScreen } from "#/screens/home";
-import { SearchScreen } from "#/screens/search";
+import { MeCarScreen } from "#/screens/car/me-car";
 
 import {
   AllNavigatorParams,
@@ -44,10 +44,10 @@ const FlatNavigator = () => {
         }}
       />
       <Flat.Screen
-        name="Search"
-        getComponent={() => SearchScreen}
+        name="MeCar"
+        getComponent={() => MeCarScreen}
         options={{
-          title: title("Поиск"),
+          title: title("Мой автомобиль"),
           requireAuth: true,
         }}
       />

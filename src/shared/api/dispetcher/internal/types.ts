@@ -1,3 +1,5 @@
+import { HttpStatusCode } from "axios";
+
 export type SecondParameter<T extends (...args: any) => any> = Parameters<T>[1];
 
 export interface IOrder {
@@ -79,6 +81,33 @@ export interface ICarColor {
   code: string;
 }
 
+export interface ICarType {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface ICar {
+  brand: string;
+  brand_id: string;
+  car_number?: string;
+  color: string;
+  color_id: string;
+  model: string;
+  model_id: string;
+  type: string;
+  type_id: string;
+}
+
+export interface IUser {
+  id: string;
+  name: string;
+  email: string;
+  car_info: string | null;
+  car_number: string | null;
+  is_driver: boolean;
+}
+
 export interface ICarBrandsOutputSchema {
   code: number;
   count: number;
@@ -95,4 +124,20 @@ export interface ICarColorsOutputSchema {
   code: number;
   count: number;
   list: ICarColor[];
+}
+
+export interface ICarTypesOutputSchema {
+  code: number;
+  count: number;
+  list: ICarType[];
+}
+
+export interface ICarOutputSchema {
+  code: HttpStatusCode.Created;
+  item: ICar;
+}
+
+export interface IUserOutputSchema {
+  code: number;
+  item: IUser;
 }

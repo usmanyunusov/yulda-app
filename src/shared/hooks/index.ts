@@ -6,3 +6,8 @@ export {
   type DebouncedNavigationProp,
 } from "./use-navigation-deduped";
 export { useOpenLink } from "./use-open-link";
+export {
+  KeyboardControllerProvider,
+  useEnableKeyboardController,
+  useEnableKeyboardControllerScreen,
+} from "./use-enable-keyboard-controller";

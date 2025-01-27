@@ -1,12 +1,21 @@
-import React from "react";
-import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import React, { useContext, useMemo } from "react";
+import {
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewProps,
+  ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   AnimatedScrollViewProps,
   useAnimatedProps,
 } from "react-native-reanimated";
 
-import { atoms as a } from "#/shared/lib/alf";
+import { atoms as a, useBreakpoints, useTheme, web } from "#/shared/lib/alf";
+import { ScrollbarOffsetContext } from "./context";
+
+export * as Header from "./header";
 
 export type ScreenProps = React.ComponentProps<typeof View> & {
   style?: StyleProp<ViewStyle>;
@@ -82,4 +91,64 @@ const scrollViewStyles = StyleSheet.create({
   contentContainer: {
     paddingBottom: 100,
   },
+});
+
+/**
+ * Utility component to center content within the screen
+ */
+export const Center = React.memo(function LayoutContent({
+  children,
+  style,
+  ...props
+}: ViewProps) {
+  const { isWithinOffsetView } = useContext(ScrollbarOffsetContext);
+  const { gtMobile } = useBreakpoints();
+  const ctx = useMemo(() => ({ isWithinOffsetView: true }), []);
+  return (
+    <View
+      style={[
+        a.w_full,
+        a.mx_auto,
+        gtMobile && {
+          maxWidth: 600,
+        },
+        style,
+        !isWithinOffsetView && a.scrollbar_offset,
+      ]}
+      {...props}
+    >
+      <ScrollbarOffsetContext.Provider value={ctx}>
+        {children}
+      </ScrollbarOffsetContext.Provider>
+    </View>
+  );
+});
+
+/**
+ * Only used within `Layout.Screen`, not for reuse
+ */
+const WebCenterBorders = React.memo(function LayoutContent() {
+  const t = useTheme();
+  const { gtMobile } = useBreakpoints();
+  return gtMobile ? (
+    <View
+      style={[
+        a.fixed,
+        a.inset_0,
+        a.border_l,
+        a.border_r,
+        t.atoms.border_contrast_low,
+        web({
+          width: 602,
+          left: "50%",
+          transform: [
+            {
+              translateX: "-50%",
+            },
+            ...a.scrollbar_offset.transform,
+          ],
+        }),
+      ]}
+    />
+  ) : null;
 });

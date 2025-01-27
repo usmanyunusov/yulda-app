@@ -3,8 +3,13 @@ import { Pressable, Text, View, ViewStyle } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 
 import { HITSLOP_10 } from "#/shared/lib/constants";
-import { TextStyleProp, ViewStyleProp } from "#/shared/lib/types";
-import { atoms as a, flatten, useTheme } from "#/shared/lib/alf";
+import {
+  atoms as a,
+  flatten,
+  TextStyleProp,
+  useTheme,
+  ViewStyleProp,
+} from "#/shared/lib/alf";
 import { useInteractionState } from "#/shared/hooks";
 import { native } from "#/shared/lib/platform";
 import { isNative } from "#/shared/lib/detection";

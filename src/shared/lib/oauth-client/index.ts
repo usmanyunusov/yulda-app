@@ -92,6 +92,22 @@ export class AuthClient extends EventEmitter {
     this.JWT.set(value);
   }
 
+  setUser(value: UserInfo) {
+    this.oauth.setUser(value);
+  }
+
+  createUserCar(params: { carInfo: string; carNumber?: string }) {
+    return this.oauth.createUserCar(params);
+  }
+
+  deleteUserCar() {
+    return this.oauth.deleteUserCar();
+  }
+
+  toggleUserIdDriver(type: "passenger" | "driver") {
+    return this.oauth.toggleUserIsDriver(type);
+  }
+
   afterLogin(jwt: string) {
     return new Promise<void>((resolve) => {
       this.JWT.set(jwt);

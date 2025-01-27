@@ -1,7 +1,10 @@
 import { Platform, StyleProp, StyleSheet, ViewStyle } from "react-native";
 
+import { native, web } from "../../lib/platform";
+import * as Layout from "../../ui/layout/const";
+
 import * as tokens from "./tokens";
-import { native, web } from "#/shared/lib/platform";
+import { platform } from "./util/platform";
 
 export const atoms = {
   debug: {
@@ -24,6 +27,9 @@ export const atoms = {
   relative: {
     position: "relative",
   },
+  sticky: web({
+    position: "sticky",
+  }),
   inset_0: {
     top: 0,
     left: 0,
@@ -950,4 +956,23 @@ export const atoms = {
     transitionTimingFunction: "cubic-bezier(0.17, 0.73, 0.14, 1)",
     transitionDuration: "100ms",
   }),
+  transition_delay_50ms: web({
+    transitionDelay: "50ms",
+  }),
+
+  /**
+   * {@link Layout.SCROLLBAR_OFFSET}
+   */
+  scrollbar_offset: platform({
+    web: {
+      transform: [
+        {
+          translateX: Layout.SCROLLBAR_OFFSET,
+        },
+      ],
+    },
+    native: {
+      transform: [],
+    },
+  }) as { transform: Exclude<ViewStyle["transform"], string | undefined> },
 } as const;

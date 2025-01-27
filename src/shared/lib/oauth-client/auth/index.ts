@@ -92,7 +92,7 @@ export class OAuth extends EventEmitter {
   logout() {
     return new Promise((resolve, reject) => {
       this.authClient
-        .delete(`${this.apiPrefix}/logout`, {})
+        .delete(`${this.authPrefix}/logout`, {})
         .then(() => {
           this.resetUser();
           resolve("ok");
@@ -153,7 +153,47 @@ export class OAuth extends EventEmitter {
 
   setUser(userInfo: UserInfo) {
     this.userInfo = userInfo;
-    this.emit("user_data_changed", userInfo);
+
+    this.emit("user_data_changed", this.userInfo);
+  }
+
+  createUserCar(params: { carInfo: string; carNumber?: string }) {
+    return new Promise<UserInfo>(async (resolve, reject) => {
+      return this.apiClient
+        .post<{ item: UserInfo }>("/user-info/car", {
+          car_info: params.carInfo || null,
+          car_number: params.carNumber || null,
+        })
+        .then((data) => {
+          this.setUser(data.item);
+          resolve(data.item);
+        })
+        .catch(reject);
+    });
+  }
+
+  deleteUserCar() {
+    return new Promise<UserInfo>(async (resolve, reject) => {
+      return this.apiClient
+        .post<{ item: UserInfo }>(`/user-info/car/${this.userInfo?.id}`, {})
+        .then((data) => {
+          this.setUser(data.item);
+          resolve(data.item);
+        })
+        .catch(reject);
+    });
+  }
+
+  toggleUserIsDriver(type: "passenger" | "driver") {
+    return new Promise<UserInfo>(async (resolve, reject) => {
+      return this.apiClient
+        .get<{ item: UserInfo }>(`/user-info/driver?type=${type}`, {})
+        .then((data) => {
+          this.setUser(data.item);
+          resolve(data.item);
+        })
+        .catch(reject);
+    });
   }
 
   fetchUserData() {

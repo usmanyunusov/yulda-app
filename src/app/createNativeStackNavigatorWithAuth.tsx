@@ -1,5 +1,5 @@
 import * as React from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import {
   createNavigatorFactory,
   EventArg,
@@ -22,9 +22,6 @@ import { isNative } from "#/shared/lib/detection";
 import { atoms as a } from "#/shared/lib/alf";
 import { authService } from "#/shared/services/auth";
 import { useModel } from "#/shared/lib/composer";
-import { Menu_Stroke2_Corner0_Rounded as Menu } from "#/shared/ui/icons/menu";
-import { Button, ButtonIcon } from "#/shared/ui/util/button";
-import { useModalControls } from "#/shared/services/modals";
 
 import { LoggedOut } from "./layouts/logged-out";
 
@@ -90,8 +87,6 @@ function NativeStackNavigator({
     isAuthorized: authService.outputs.$isAuthorized,
   });
 
-  const { openModal } = useModalControls();
-
   if (!stores.isAuthorized && (activeRouteRequiresAuth || isNative)) {
     return <LoggedOut />;
   }
@@ -115,28 +110,6 @@ function NativeStackNavigator({
   return (
     <NavigationContent>
       <View role="main" style={a.flex_1}>
-        {stores.isAuthorized && (
-          <View style={styles.menuButton}>
-            <Button
-              label="Открыть меню"
-              size="large"
-              variant="ghost"
-              shape="square"
-              onPress={() => {
-                openModal({
-                  name: "menu-modal",
-                });
-              }}
-            >
-              <ButtonIcon
-                icon={(props) => (
-                  <Menu {...props} style={[props.style, { color: "#000" }]} />
-                )}
-                size="lg"
-              />
-            </Button>
-          </View>
-        )}
         <NativeStackView
           {...rest}
           state={state}
@@ -154,12 +127,3 @@ export const createNativeStackNavigatorWithAuth = createNavigatorFactory<
   NativeStackNavigationEventMap,
   typeof NativeStackNavigator
 >(NativeStackNavigator);
-
-const styles = StyleSheet.create({
-  menuButton: {
-    top: 5,
-    left: 5,
-    zIndex: 1,
-    position: "absolute",
-  },
-});

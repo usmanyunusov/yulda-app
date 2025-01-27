@@ -2,45 +2,75 @@ import React from "react";
 import { ICity } from "#/shared/api/dispetcher";
 import { useNonReactiveCallback } from "#/shared/hooks";
 
-export interface OrderModal {
+export interface CommonModalProps {
+  onClose?: () => void;
+}
+
+export interface OrderModal extends CommonModalProps {
   name: "order-modal";
 }
 
-export interface EmptyModal {
+export interface EmptyModal extends CommonModalProps {
   name: "empty-modal";
 }
 
-export interface SuggestModal {
+export interface SuggestModal extends CommonModalProps {
   name: "suggest-modal";
   value?: string;
   placeholder?: string;
   onChange?: (value: ICity) => void;
 }
 
-export interface CreateOrderModal {
+export interface CreateOrderModal extends CommonModalProps {
   name: "create-order-modal";
 }
 
-export interface DestinationsFormModal {
+export interface DestinationsFormModal extends CommonModalProps {
   name: "destinations-form-modal";
 }
 
-export interface DatePickerModal {
+export interface DatePickerModal extends CommonModalProps {
   name: "date-picker-modal";
   onSubmit: (value: string) => void;
   value?: Date;
 }
 
-export interface OrderDetailsModal {
+export interface OrderDetailsModal extends CommonModalProps {
   name: "order-details-modal";
   orderId: string;
 }
 
-export interface OrderListModal {
+export interface OrderListModal extends CommonModalProps {
   name: "order-list-modal";
 }
 
-export interface MenuModal {
+export interface MyCarModal extends CommonModalProps {
+  name: "my-car-modal";
+}
+
+export interface CarsModal extends CommonModalProps {
+  name: "cars-modal";
+  onChange: (props: {
+    brand: string;
+    brand_id: string;
+    model: string;
+    model_id: string;
+    color: string;
+    color_id: string;
+    type: string;
+    type_id: string;
+  }) => void;
+  onClose?: () => void;
+}
+
+export interface InputModal extends CommonModalProps {
+  name: "input-modal";
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+export interface MenuModal extends CommonModalProps {
   name: "menu-modal";
 }
 
@@ -53,6 +83,9 @@ export type Modal =
   | DatePickerModal
   | OrderDetailsModal
   | MenuModal
+  | MyCarModal
+  | CarsModal
+  | InputModal
   | EmptyModal;
 
 const ModalContext = React.createContext<{
@@ -73,7 +106,8 @@ const ModalControlContext = React.createContext<{
   closeAllModals: () => false,
 });
 
-export const DEFAULT_SNAPPOINTS = ["100%"];
+export const DEFAULT_SNAPPOINTS = ["90%"];
+export * from "./util";
 
 export function Provider({ children }: React.PropsWithChildren<{}>) {
   const [activeModals, setActiveModals] = React.useState<Modal[]>([]);

@@ -14,11 +14,13 @@ cfg.resolver.assetExts = [...cfg.resolver.assetExts, "woff2"];
 cfg.transformer.getTransformOptions = async () => ({
   transform: {
     experimentalImportSupport: true,
+    // inlineRequires: true,
     nonInlinedRequires: [
       // We can remove this option and rely on the default after
       // https://github.com/facebook/metro/pull/1126 is released.
       "React",
       "react",
+      "react-compiler-runtime",
       "react/jsx-dev-runtime",
       "react/jsx-runtime",
       "react-native",

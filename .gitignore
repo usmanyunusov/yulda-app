@@ -35,6 +35,10 @@ local.properties
 # node.js
 node_modules/
 
+# Ruby / CocoaPods
+/ios/Pods/
+/vendor/bundle/
+
 # Web bundle outputs
 /dist/
 

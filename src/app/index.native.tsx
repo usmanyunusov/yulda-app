@@ -12,6 +12,7 @@ import { Provider as EffectorProvider } from "effector-react";
 import { Splash } from "#/app/splash";
 import { Shell } from "#/app/shell";
 
+import { KeyboardControllerProvider } from "#/shared/hooks";
 import { Provider as ModalStateProvider } from "#/shared/services/modals";
 import { Provider as PortalProvider } from "#/shared/ui/portal";
 import { ThemeProvider as AlfProvider } from "#/shared/lib/alf";
@@ -62,13 +63,15 @@ function InnerApp() {
 export default function App() {
   return (
     <EffectorProvider value={scope}>
-      <ModalStateProvider>
-        <PortalProvider>
-          <SafeAreaProvider>
-            <InnerApp />
-          </SafeAreaProvider>
-        </PortalProvider>
-      </ModalStateProvider>
+      <KeyboardControllerProvider>
+        <ModalStateProvider>
+          <PortalProvider>
+            <SafeAreaProvider>
+              <InnerApp />
+            </SafeAreaProvider>
+          </PortalProvider>
+        </ModalStateProvider>
+      </KeyboardControllerProvider>
     </EffectorProvider>
   );
 }

@@ -8,6 +8,10 @@ import type {
   ICarBrandsOutputSchema,
   ICarModelsOutputSchema,
   ICarColorsOutputSchema,
+  ICarTypesOutputSchema,
+  ICarOutputSchema,
+  ICar,
+  IUserOutputSchema,
 } from "./types";
 
 export const getUser = (options?: SecondParameter<typeof requestFx>) => {
@@ -62,7 +66,7 @@ export const getOrderById = (
 
 export const getCarBrands = (options?: SecondParameter<typeof requestFx>) => {
   return requestFx<ICarBrandsOutputSchema>(
-    { url: `/api/v1/cars`, method: "GET" },
+    { url: `/api/v1/cars/brands`, method: "GET" },
     options
   );
 };
@@ -72,14 +76,30 @@ export const getCarModels = (
   options?: SecondParameter<typeof requestFx>
 ) => {
   return requestFx<ICarModelsOutputSchema>(
-    { url: `/api/v1/cars/${params.id}`, method: "GET" },
+    { url: `/api/v1/cars/models/${params.id}`, method: "GET" },
     options
   );
 };
 
 export const getCarColors = (options?: SecondParameter<typeof requestFx>) => {
   return requestFx<ICarColorsOutputSchema>(
-    { url: `/api/v1/car-colors`, method: "GET" },
+    { url: `/api/v1/cars/colors`, method: "GET" },
+    options
+  );
+};
+
+export const getCarTypes = (options?: SecondParameter<typeof requestFx>) => {
+  return requestFx<ICarTypesOutputSchema>(
+    { url: `/api/v1/cars/types`, method: "GET" },
+    options
+  );
+};
+
+export const getUserIsDriver = (
+  options?: SecondParameter<typeof requestFx>
+) => {
+  return requestFx<IUserOutputSchema>(
+    { url: `/api/v1/user-info/dirver`, method: "GET" },
     options
   );
 };

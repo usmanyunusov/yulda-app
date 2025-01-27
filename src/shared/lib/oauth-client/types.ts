@@ -1,8 +1,4 @@
-export type StorageType =
-  | "localStorage"
-  | "cookie"
-  | "none"
-  | undefined;
+export type StorageType = "localStorage" | "cookie" | "none" | undefined;
 
 export interface CookieSchema {
   storageProvider?: "cookie";
@@ -38,9 +34,14 @@ export interface RequiredParams {
 export declare type Params = RequiredParams & OptionalParams;
 
 export interface UserInfo {
+  id: string;
   name: string;
-  email?: string;
+  email: string;
+  car_info: string | null;
+  car_number: string | null;
+  is_driver: boolean;
 }
+
 export interface User {
   email: string;
   id: string;

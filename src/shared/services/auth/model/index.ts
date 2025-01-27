@@ -27,6 +27,11 @@ sample({
 });
 
 sample({
+  clock: start,
+  target: userModel.inputs.userModelStart,
+});
+
+sample({
   clock: guestiaModel.outputs.guestiaInited,
   target: jwtModel.internals.getJwtFromGuestiaFx,
 });
@@ -56,6 +61,7 @@ export const apiModel = {
     ...authorizeModel.inputs,
     ...loginModel.inputs,
     ...logoutModel.inputs,
+    ...userModel.inputs,
   },
   outputs: {
     ...guestiaModel.outputs,

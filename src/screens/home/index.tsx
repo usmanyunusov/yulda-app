@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { format } from "date-fns";
@@ -6,16 +6,20 @@ import { ru } from "date-fns/locale";
 
 import { orderSearchService } from "#/services/order/order-search";
 
-import { DEFAULT_SNAPPOINTS, useModalControls } from "#/shared/services/modals";
+import { authService } from "#/shared/services/auth";
+import { useModalControls } from "#/shared/services/modals";
 import { Button, ButtonIcon, ButtonText } from "#/shared/ui/util/button";
 import { PlusLarge_Stroke2_Corner0_Rounded as PlusIcon } from "#/shared/ui/icons/plus";
 import { atoms as a } from "#/shared/lib/alf";
 import { useModel } from "#/shared/lib/composer";
-import * as Layout from "#/shared/ui/layout";
+import { Layout } from "#/shared/ui/layout";
+import { Menu_Stroke2_Corner0_Rounded as Menu } from "#/shared/ui/icons/menu";
 
 const { OrderSearchModal } = orderSearchService.containers;
 
 export function HomeScreen() {
+  const sheetRef = useRef<BottomSheet>(null);
+
   const { openModal } = useModalControls();
   const { stores, actions } = useModel({
     departure: orderSearchService.outputs.$departure,
@@ -25,6 +29,7 @@ export function HomeScreen() {
     setDeparture: orderSearchService.inputs.setDeparture,
     setDestinations: orderSearchService.inputs.setDestinations,
     setStartAt: orderSearchService.inputs.setStartAt,
+    isAuthorized: authService.outputs.$isAuthorized,
   });
 
   const notDeparture = useMemo(() => !stores.departure, [stores.departure]);
@@ -38,10 +43,33 @@ export function HomeScreen() {
     <Layout.Screen>
       <View style={[styles.root]}>
         <View style={styles.map}>{/* <MapContainer /> */}</View>
+        {stores.isAuthorized && (
+          <View style={styles.menuButton}>
+            <Button
+              label="Открыть меню"
+              size="large"
+              variant="ghost"
+              shape="square"
+              onPress={() => {
+                openModal({
+                  name: "menu-modal",
+                });
+              }}
+            >
+              <ButtonIcon
+                icon={(props) => (
+                  <Menu {...props} style={[props.style, { color: "#000" }]} />
+                )}
+                size="lg"
+              />
+            </Button>
+          </View>
+        )}
         <View style={styles.order} />
         <View style={styles.search}>
           <BottomSheet
-            snapPoints={[288, ...DEFAULT_SNAPPOINTS]}
+            ref={sheetRef}
+            snapPoints={[288, "100%"]}
             android_keyboardInputMode="adjustResize"
             keyboardBlurBehavior="restore"
             handleIndicatorStyle={{ backgroundColor: "#fff" }}
@@ -163,7 +191,6 @@ const styles = StyleSheet.create({
   },
 
   order: {
-    position: "static",
     height: 288,
     width: "100%",
   },
@@ -213,5 +240,10 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 24,
     gap: 8,
+  },
+  menuButton: {
+    top: 5,
+    left: 5,
+    position: "absolute",
   },
 });
